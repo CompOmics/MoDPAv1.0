@@ -21,14 +21,12 @@ The PTMs of interest file has three columns, one row per residue and modificatio
 | C | 4 | Carbamidomethyl |
 | M | 35 | Oxidation |
 
-Four lists are provided:
+Two lists are provided:
 
 | File | Contents |
 | --- | --- |
 | `PTMs-of-interest-submission.csv` | the 20 residue and modification pairs used in the manuscript |
-| `PTMs-of-interest-val.csv` | phosphorylation, dehydration and sulfation, for the validation runs |
-| `PTMs-of-interest-phospho.csv` | phosphorylation only |
-| `PTMs-of-interest.csv` | carbamidomethylation and oxidation, the default of every script |
+| `PTMs-of-interest.csv` | carbamidomethylation and oxidation, a minimal example of the format and the `-m` default of every script |
 
 ## Steps
 

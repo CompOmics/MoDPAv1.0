@@ -1,7 +1,7 @@
 # Step 4. PTM pair annotation and literature triage
 
-Annotates the MoDPA association list against UniProt and the literature, and characterises the
-edges that the score threshold keeps against the ones it discards.
+Annotates the MoDPA association list against UniProt and the literature, and relates the edges of
+the network to the protein they sit on and to the cluster they fall in.
 
 ## `MoDPA-UniProt-literature-search.ipynb`
 
@@ -37,17 +37,49 @@ far the two rules disagree. The flag is carried and reported throughout stage 4 
 to remove a pair, because 61 of the 85 pairs UniProt documents as explicit crosstalk fall on one
 peptide.
 
-## `Compare-retained-discarded-edges-nodes.ipynb`
+## `intra-protein-intra-cluster.ipynb`
 
-Compares the edges and nodes that survive the `Score >= 0.6` threshold with those that do not,
-across the model runs discovered under `MODEL_ROOT`. It imports `parse_network`, `build_graph`,
-`discover_runs` and `jaccard` from `modpa_network_utilities.py` in the repository root, which it
-adds to `sys.path`, so it must be started from within this directory.
+Asks whether the clusters recover protein-level structure: are two PTM events on the same protein
+more likely to end up in the same cluster than two events on different proteins?
 
-The notebook is a copy of `../2-VAE-code/Sensitivity-analysis/MoDPA-sensisitivity-analysis.ipynb`
-with the retained and discarded comparison as its focus. The sensitivity analysis README documents
-the input layout, the configuration parameters, the filtering and the memory requirements, and all
-of it applies here as well.
+It joins the cluster membership onto the filtered edge list, flags each edge as `same_cluster`, and
+crosses that against the `same_protein` flag that `parse_network` already carries. The 2x2 table is
+tested with a two-sided Fisher exact test. On the stored run the association is strong: an
+odds ratio of 8.3 at p = 4.4e-64, with 42 of 3,041 same-protein edges crossing a cluster boundary
+against 470 of 4,497 edges between proteins.
+
+It then splits the network by that boundary. The endpoints of every inter-cluster edge form the
+boundary node set, 657 nodes on the stored run, and the edges with neither endpoint in that set
+form the cluster core.
+
+Two figures are written by hand from the notebook:
+
+| Figure | Content |
+| --- | --- |
+| `Intra-cluster-edges.svg` | `Score` distribution of the edges within a cluster against those crossing clusters |
+| `Intra-protein-edges.svg` | `Score` distribution of the edges within a protein against those between proteins |
+
+The notebook imports `parse_network`, `build_graph`, `run_leiden`, `build_clusters_df`,
+`add_protein_annotations`, `count_edges` and `count_nodes` from `modpa_network_utilities.py` in the
+repository root, which it adds to `sys.path`, so it must be started from within this directory.
+
+Inputs and outputs both live in a model run directory, `20260819-1231-s140206771-funny_keller/` in
+the committed version, which is not tracked in git. Both inputs are produced by
+`../2-VAE-code/build_modpa_network.py`:
+
+| File | Role |
+| --- | --- |
+| `True-data-filtered-distances-v2.csv` | input: the filtered, annotated edge list |
+| `True-data-Leiden-clusters-v2.csv` | input: cluster membership, one row per PTM event |
+| `True-data-edges-w-clusters.csv` | output: the edge list with the cluster of each endpoint and `same_cluster` |
+| `Boundary-nodes.csv` | output: the endpoints of the inter-cluster edges, split into accession, position, residue and modification |
+| `Cluster-core-nodes.csv` | output: the edges with neither endpoint on the boundary. Despite the name this is an edge table, not a node table |
+
+The score comparison by `same_cluster` is only meaningful against an unweighted partition, since a
+partition built with the absolute SDCor as the edge weight has the score distribution designed into
+it. Use the `--unweighted` option of `build_modpa_network.py` to produce that input; it writes
+`<prefix>-Leiden-unweighted-clusters.csv` rather than `<prefix>-Leiden-clusters.csv`, so point the
+notebook at that file. The enrichment test itself reads no score and holds either way.
 
 ## Data
 
