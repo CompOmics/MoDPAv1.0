@@ -245,14 +245,40 @@ network of the manuscript and its two reference networks.
 The repository is distributed in two forms.
 
 **GitHub** holds the code, the FASTA files, the PTM lists, and the small result tables and figures
-of the reported runs. The data archives, and the model folder `2-VAE-code/2026-11-27-noffpe2/` once unpacked, are
-excluded by `.gitignore`, together with every other compressed file, so nothing large is tracked in
-git.
+of the reported runs. The data archives, the model folder `2-VAE-code/2026-11-27-noffpe2/` once
+unpacked, and every other compressed file are excluded by `.gitignore`, so nothing large is tracked
+in git.
 
-**Zenodo** holds the same repository with the data archives included, so the pipeline can be rerun
-without regenerating its inputs. The data are placed in the folder of the stage that uses them:
+**Zenodo** holds the files of the repository root as they are (`README.md`, `LICENSE`,
+`modpa_network_utilities.py`, `SuppData1-Reprocessed-projects-20261202.csv`, the environment and
+setup files, the PTMmap wheel) and one archive per stage folder. Each archive holds the whole
+folder, with the data too large for GitHub included, so the pipeline can be rerun without
+regenerating its inputs:
 
-| File | Size | Contents |
+| Archive | Size | Contents |
+| --- | --- | --- |
+| `1-quant-pipeline-latest.tar.gz` | 1.9 GB | stage 1, with `MoDPA-unprocessed.tar.gz` (see below) |
+| `2-VAE-code.tar.gz` | 3.9 GB | stage 2, with `20261127-MoDPA-models.tar.gz` (see below) |
+| `3-PTM-pairs-annotation.tar.gz` | 18 MB | stage 3, with every output of `work_noffpe/` except the `pairs.parquet` caches (about 155 MB each), which `run_literature.py` rebuilds |
+| `4-pathway-ORA.tar.gz` | 5.9 MB | stage 4, with the Reactome v97 flat files in `reactome-files/v97/` |
+| `5-check-enrichment.tar.gz` | 1.2 MB | stage 5 |
+
+Download every file of the record into one folder and unpack the archives there. Two archives
+hold a second archive, which is unpacked in its own stage folder:
+
+```bash
+cd MoDPAv1.0                    # the folder holding the downloaded files
+for f in *.tar.gz; do tar -xzf "$f"; done
+tar -xzf 1-quant-pipeline-latest/MoDPA-unprocessed.tar.gz -C 1-quant-pipeline-latest
+tar -xzf 2-VAE-code/20261127-MoDPA-models.tar.gz -C 2-VAE-code
+```
+
+The test suite (`tests/`) and the GitHub Actions workflow are on GitHub only. To add them, unpack
+the archives into a clone of the GitHub repository instead
+(`git clone https://github.com/EnriMassi/MoDPAv1.0.git`); the files the archives share with the
+clone are the same.
+
+| Inner archive | Size | Contents |
 | --- | --- | --- |
 | `1-quant-pipeline-latest/MoDPA-unprocessed.tar.gz` | 2.0 GB | input of stage 1: `unprocessed/20260220_Peptidoforms_IDs_v0113.csv` and `unprocessed/20260220_Peptidoforms_counts_v0113_noFFPE.csv` (the v0113 counts without the FFPE projects), and `N-runs-per-ptm.csv`, the detection frequency per PTM event from `n_runs_per_ptm.py` |
 | `2-VAE-code/20261127-MoDPA-models.tar.gz` | 3.9 GB (4.0 GB unpacked) | unpacks to `2026-11-27-noffpe2/`, the grid of the published network: its input matrix (`original.pkl.gz`), split (`split.csv`, `split-params.json`), grid (`grid-search-params.json`) and model selection tables (`models_*_v3.csv`); for each of its 10 models (latent dimension 16, 32, 96, 128 and 192 in the top folder, the four d = 64 replicates in `64d/`, the reference wonderful_greider in `64d-REF/`) `config.json`, `vae.weights.h5`, `provenance.json`, `history.csv`, `split.csv`, `Latent-space.pkl.gz`, the cosine association list (`-cosine-gaussian-snr1.parquet`, with its `-params.json` and `-thresholds.csv`) and the network (`20261127-cosine-filtered-distances.csv`, `20261127-cosine-Leiden-clusters.csv`); and the plain-cosine baseline association list and network. The signed distance correlation lists were left out (2.0 GB to 2.4 GB each) |
