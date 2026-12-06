@@ -1,0 +1,6 @@
+﻿Check,MoDPA,Baseline,Detection-only
+Tier 1 edges on the same tryptic peptide,17 of 19,13 of 15,17 of 19
+"Tier 2: edges between sites with a shared enzyme, ratio to co-detection-matched pairs (p)","2.10 (0.146); 6 edges, 2.85 expected","0.97 (1.000); 2 edges, 2.06 expected","1.01 (1.000); 4 edges, 3.98 expected"
+"Tier 3: same-protein edges with both sites annotated, ratio to co-detection-matched pairs (p)",0.97 (0.234),1.03 (0.186),0.98 (0.314)
+"Tier 4: different-protein edges in tier 4, ratio to co-detection-matched pairs (p)",2.28 (0.002),1.02 (0.773),1.14 (0.004)
+"Tier 4 without pairs mostly from protein-level enrichment projects, ratio (p)",2.26 (0.002),1.01 (0.855),1.15 (0.004)

@@ -1,0 +1,7 @@
+﻿Tier,MoDPA,Baseline,Detection-only,All annotated pairs,MoDPA enrichment relative to baseline,MoDPA enrichment relative to detection-only
+1 – Explicit crosstalk,19,15,19,111,3.2,4.9
+2 – Shared regulator,6,2,4,316,7.6,7.3
+3 – Same protein,926,808,1600,23196,2.9,2.8
+4 – Complex or interaction,249,289,603,130084,2.2,2.0
+Tiers 1-2-4,274,306,626,130511,2.3,2.1
+Total edges,20843,53059,101859,27361503,,

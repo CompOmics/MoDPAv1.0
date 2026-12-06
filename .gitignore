@@ -4,6 +4,9 @@
 
 *.gz
 !*.fasta.gz
+*.tar
+*.tar.*
+*.tgz
 
 ipynb_checkpoints/
 ionbot-dev/
@@ -215,3 +218,10 @@ cython_debug/
 marimo/_static/
 marimo/_lsp/
 __marimo__/
+
+# Caches of the literature search (about 150 MB each, rebuilt by run_literature.py)
+3-PTM-pairs-annotation/work_noffpe/*/pairs.parquet
+3-PTM-pairs-annotation/work_noffpe/*/nodes.parquet
+
+# Model grid of the published network (3.8 GB; files over the GitHub size limit). Part of the Zenodo release.
+2-VAE-code/2026-11-27-noffpe2/

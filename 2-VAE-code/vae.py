@@ -1,6 +1,7 @@
 import os
 import json
 
+import numpy as np
 import tensorflow as tf
 from tensorflow import keras
 from tensorflow.keras import layers
@@ -25,6 +26,10 @@ class VAE_bilayer(keras.Model):
                            - "cosine_similarity"  (cos only)
                            - "MSE+KL"             (MSE + KL)
                            - "cos+KL"             (cos + KL)
+                           - "masked_mean_squared_error", "masked_cosine_similarity",
+                             "masked_MSE+KL", "masked_cos+KL": the same four,
+                             with the reconstruction term computed over observed
+                             entries only (see _reconstruction_loss).
                            Any other value raises at construction.
         rec_weight   (float): Weight on the reconstruction term. This is the
                       only knob on the reconstruction/KL balance; the KL term
@@ -87,6 +92,10 @@ class VAE_bilayer(keras.Model):
         "cosine_similarity",
         "MSE+KL",
         "cos+KL",
+        "masked_mean_squared_error",
+        "masked_cosine_similarity",
+        "masked_MSE+KL",
+        "masked_cos+KL",
     )
 
     def __init__(self,
@@ -187,8 +196,45 @@ class VAE_bilayer(keras.Model):
 
     # ---------- loss components ----------
     def _reconstruction_loss(self, x, reconstruction):
-        """Return (weighted reconstruction term, unweighted reconstruction term)."""
-        if self.loss_type in ("mean_squared_error", "MSE+KL"):
+        """Return (weighted reconstruction term, unweighted reconstruction term).
+
+        The masked_* loss types score only the observed entries. An entry
+        counts as missing when x == 0: the training scripts fill missing values
+        with 0, and the MoDPA matrices have no observed zeros. Without the mask,
+        about 98.6% of the entries are filled zeros, and the cheapest way to
+        lower the loss is to reproduce the detection pattern rather than the
+        observed values. The decoder's output at missing entries is then
+        unconstrained, so cos_unmasked and mse_unmasked mean nothing for these
+        models; read cos_observed.
+
+        The unmasked branches are unchanged, so models trained with them keep
+        the loss they were trained under.
+        """
+        if self.loss_type in ("masked_mean_squared_error", "masked_MSE+KL"):
+            # Sum of squared errors over the observed entries of each sample,
+            # averaged over the batch: the Gaussian log-likelihood of the
+            # observed entries only. Rows with more observed entries weigh more,
+            # as they would in the unmasked per-feature sum.
+            mask = tf.cast(tf.not_equal(x, 0.0), x.dtype)
+            rec = tf.reduce_mean(
+                tf.reduce_sum(tf.square(x - reconstruction) * mask, axis=-1))
+
+        elif self.loss_type in ("masked_cosine_similarity", "masked_cos+KL"):
+            # 1 - cosine between x and the reconstruction, both restricted to
+            # the observed entries. x is already 0 at missing entries, so only
+            # the reconstruction needs masking; masking its norm as well is what
+            # stops predictions at missing entries from entering the
+            # denominator. Same quantity as cos_observed in
+            # _reconstruction_metrics below, so the loss and that
+            # metric now move in opposite directions.
+            mask = tf.cast(tf.not_equal(x, 0.0), x.dtype)
+            r_obs = reconstruction * mask
+            eps = tf.constant(1e-12, dtype=x.dtype)
+            cos = tf.reduce_sum(x * r_obs, axis=-1) / (
+                tf.norm(x, axis=-1) * tf.norm(r_obs, axis=-1) + eps)
+            rec = tf.reduce_mean(1.0 - cos)
+
+        elif self.loss_type in ("mean_squared_error", "MSE+KL"):
             # keras.losses.mse averages over features. Multiplying by
             # original_dim converts that mean into the sum over features
             # that a per-feature likelihood requires.
@@ -424,3 +470,104 @@ class VAE_bilayer(keras.Model):
             model.compile(**compile_kwargs)
 
         return model
+
+
+def _reconstruction_metrics(vae, x_filled, mask, batch_size):
+    """Per-sample distortion metrics, computed in batches.
+
+    Uses mu rather than a sampled z, and training=False, so the result is
+    deterministic and does not depend on dropout. This is therefore not the same
+    quantity as model.evaluate(), which samples z.
+
+    Per-sample cosine is accumulated from masked inner products and masked norms.
+    Masking the reconstruction norm as well as the input norm matters: leaving it
+    unmasked lets predictions at missing entries change the denominator.
+
+    pearson_observed is the same masked cosine after subtracting each row's mean
+    over its observed entries from both the input and the reconstruction, i.e.
+    the per-row Pearson correlation over observed entries. All observed values
+    are positive, so the plain cosine is dominated by the row's average level: a
+    flat prediction already scores about 0.92 on the MoDPA matrices. The centred
+    version removes that offset and scores only the profile shape (which runs
+    are high and which are low): 1 for the right shape, 0 for a flat or
+    uninformative prediction, -1 for a reversed one.
+    """
+    n = x_filled.shape[0]
+    acc = {k: 0.0 for k in ("num_m", "nx2_m", "nr2_m", "num_u", "nx2_u", "nr2_u",
+                            "num_c", "nx2_c", "nr2_c")}
+    rows = {k: [] for k in acc}
+    sq_m = sq_u = ab_m = ab_u = 0.0
+    n_obs = 0
+
+    for start in range(0, n, batch_size):
+        xb = x_filled[start:start + batch_size]
+        mb = mask[start:start + batch_size]
+        chunk = tf.convert_to_tensor(xb, dtype=tf.float64)
+        mu, _ = vae.encode(chunk, training=False)
+        rb = vae.decode(mu).numpy()
+
+        mf = mb.astype(np.float64)
+        rows["num_m"].append(np.sum(xb * rb * mf, axis=1))
+        rows["nx2_m"].append(np.sum(xb * xb * mf, axis=1))
+        rows["nr2_m"].append(np.sum(rb * rb * mf, axis=1))
+        rows["num_u"].append(np.sum(xb * rb, axis=1))
+        rows["nx2_u"].append(np.sum(xb * xb, axis=1))
+        rows["nr2_u"].append(np.sum(rb * rb, axis=1))
+
+        # Centred on each row's mean over its observed entries.
+        n_obs_row = np.maximum(mf.sum(axis=1, keepdims=True), 1.0)
+        xc = (xb - np.sum(xb * mf, axis=1, keepdims=True) / n_obs_row) * mf
+        rc = (rb - np.sum(rb * mf, axis=1, keepdims=True) / n_obs_row) * mf
+        rows["num_c"].append(np.sum(xc * rc, axis=1))
+        rows["nx2_c"].append(np.sum(xc * xc, axis=1))
+        rows["nr2_c"].append(np.sum(rc * rc, axis=1))
+
+        err = xb - rb
+        sq_u += float(np.sum(err ** 2))
+        ab_u += float(np.sum(np.abs(err)))
+        sq_m += float(np.sum((err ** 2) * mf))
+        ab_m += float(np.sum(np.abs(err) * mf))
+        n_obs += int(mb.sum())
+
+        del chunk, mu, rb
+
+    cat = {k: np.concatenate(v) for k, v in rows.items()}
+
+    def mean_cos(num, nx2, nr2):
+        nx, nr = np.sqrt(nx2), np.sqrt(nr2)
+        ok = (nx > 0) & (nr > 0)
+        if not ok.any():
+            return float('nan')
+        return float(np.mean(num[ok] / (nx[ok] * nr[ok])))
+
+    def mean_pearson(num, nx2, nr2, tol=1e-12):
+        # Rows whose observed values are all equal have no shape to predict and
+        # are left out. A reconstruction that is flat over the observed entries
+        # carries no shape information and scores 0 rather than being dropped,
+        # so a model cannot raise its score by predicting flat rows.
+        nx, nr = np.sqrt(nx2), np.sqrt(nr2)
+        ok = nx > tol
+        if not ok.any():
+            return float('nan')
+        r = np.zeros(int(ok.sum()))
+        varies = nr[ok] > tol
+        r[varies] = num[ok][varies] / (nx[ok][varies] * nr[ok][varies])
+        return float(np.mean(r))
+
+    n_all = float(x_filled.size)
+    return {
+        # Primary distortion metric: mean per-sample cosine over observed entries.
+        'cos_observed':   mean_cos(cat["num_m"], cat["nx2_m"], cat["nr2_m"]),
+        # Mean per-sample Pearson correlation over observed entries (centred cosine).
+        'pearson_observed': mean_pearson(cat["num_c"], cat["nx2_c"], cat["nr2_c"]),
+        'cos_unmasked':   mean_cos(cat["num_u"], cat["nx2_u"], cat["nr2_u"]),
+        'mse_observed':   sq_m / n_obs if n_obs else float('nan'),
+        'rmse_observed':  np.sqrt(sq_m / n_obs) if n_obs else float('nan'),
+        'mae_observed':   ab_m / n_obs if n_obs else float('nan'),
+        # Diagnostics only. These include entries imputed as 0 upstream, so they
+        # partly measure agreement with the imputation rather than with data.
+        'mse_unmasked':   sq_u / n_all,
+        'rmse_unmasked':  np.sqrt(sq_u / n_all),
+        'mae_unmasked':   ab_u / n_all,
+        'frac_observed':  n_obs / n_all,
+    }

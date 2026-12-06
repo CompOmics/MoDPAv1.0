@@ -7,7 +7,7 @@ package, so this file provides the two things the tests need to reach that code:
    filename is a valid Python identifier, so a plain `import` reaches any script that
    guards its work behind `if __name__ == "__main__"`.
 2. `load_functions()`, for the numbered stage scripts under
-   `4-PTM-pairs-annotation/scripts/`, which do their work at module level and would
+   `3-PTM-pairs-annotation/scripts/`, which do their work at module level and would
    therefore run real queries against absent data if imported normally.
 """
 import ast
@@ -27,9 +27,8 @@ SCRIPT_DIRS = [
     ROOT / "1-quant-pipeline-latest",
     ROOT / "2-VAE-code",
     ROOT / "2-VAE-code" / "Sensitivity-analysis",
-    ROOT / "3-pulse-silac-validation",
-    ROOT / "4-PTM-pairs-annotation" / "scripts",
-    ROOT / "5-pathway-ORA",
+    ROOT / "3-PTM-pairs-annotation" / "scripts",
+    ROOT / "4-pathway-ORA",
 ]
 
 for _directory in SCRIPT_DIRS:
@@ -41,7 +40,7 @@ for _directory in SCRIPT_DIRS:
 def load_functions(relative_path, names):
     """Return named top-level functions from a script that does its work at import time.
 
-    The stage scripts under `4-PTM-pairs-annotation/scripts/` have no `__main__` guard,
+    The stage scripts under `3-PTM-pairs-annotation/scripts/` have no `__main__` guard,
     so importing one would immediately run its DuckDB queries against input files that
     are not tracked in this repository. This parses the file instead and executes only
     the requested function definitions, together with the plain imports they rely on.

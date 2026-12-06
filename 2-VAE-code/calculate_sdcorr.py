@@ -9,6 +9,9 @@ from more_itertools import batched
 from tqdm import tqdm
 from datetime import datetime
 
+from sklearn.metrics.pairwise import cosine_similarity
+from scipy.spatial import distance
+
 worker_latent = None
 
 def init_worker(latent_space):
@@ -26,14 +29,34 @@ def calculate_correlations_w_pval(i):
     ptmA = worker_latent.index[i]
     for j in range(i+1, len(worker_latent)):
         ptmB = worker_latent.index[j]
-        arrayA, arrayB = worker_latent.iloc[i], worker_latent.iloc[j]
+        arrayA, arrayB = worker_latent.iloc[i].to_numpy(), worker_latent.iloc[j].to_numpy()
         with np.errstate(divide='ignore'):
-            dpval, _ = dcor.independence.distance_correlation_t_test(arrayA, arrayB)
-        pearson, _ = scipy.stats.pearsonr(arrayA, arrayB)
+            d_ttest, _ = dcor.independence.distance_correlation_t_test(arrayA, arrayB)
+        # d_perm, _  = dcor.independence.distance_covariance_test(
+        #     arrayA, arrayB, 
+        #     num_resamples=499, 
+        #     # n_jobs=8,
+        #     random_state=42
+        #     )
+        # DROPPED: d_perm is not used in the final output, so we can skip calculating it to save time.
+        pearson, pearson_pval = scipy.stats.pearsonr(arrayA, arrayB)
+        cos_sim = cosine_similarity(arrayA.reshape(1, -1), arrayB.reshape(1, -1))[0][0]
+        euclidean = distance.euclidean(arrayA, arrayB)
         d = dcor.distance_correlation(arrayA, arrayB)
         signd = math.copysign(d, pearson)
-        correlations.append([ptmA, ptmB, signd, dpval, d, pearson])
-    return pd.DataFrame(correlations, columns=['nodeA', 'nodeB', 'Score', 'pval', 'distance', 'PCC'])
+        correlations.append({
+            'nodeA': ptmA,
+            'nodeB': ptmB,
+            'Score': signd,
+            'pval': d_ttest,
+            'pval_perm': 1.0,  # Placeholder for permutation p-value (must be float)
+            'distance': d,
+            'PCC': pearson,
+            'PCC_pval': pearson_pval,
+            'CosineSimilarity': cos_sim,
+            'EuclideanDistance': euclidean
+        })
+    return pl.DataFrame(correlations)
 
 def clean_tmp_files(list_of_files):
     for path in list_of_files:
@@ -68,20 +91,17 @@ def main():
             for batch_id, batch in enumerate(batches):
                 results = [_ for _ in executor.map(calculate_correlations_w_pval, batch) if len(_) > 0]
                 if results:
-                    correlations = pd.concat(results, ignore_index=True)
-                else:
-                    correlations = pd.DataFrame(columns=['nodeA', 'nodeB', 'Score', 'pval', 'distance', 'PCC'])
-
-                savepath = os.path.join(model_fld, f"{model_fld.split('-')[-1]}-signed-distances-{batch_id}-partial.csv.gz")
-                partial_files.append(savepath)
-                correlations.to_csv(savepath, compression='gzip', index=False, encoding='utf-8')
-                print(savepath)
-                del correlations
+                    correlations = pl.concat(results)
+                    savepath = os.path.join(model_fld, f"{model_fld.split('-')[-1]}-signed-distances-{batch_id}-partial.parquet")
+                    partial_files.append(savepath)
+                    correlations.write_parquet(savepath)
+                    print(savepath)
+                    # del correlations, results
 
         # --- Step 2: combine partial results ---
         combo = []
         for path in tqdm(partial_files):
-            tmp = pl.read_csv(path, encoding='utf8')
+            tmp = pl.read_parquet(path)
             if len(tmp) > 0:
                 combo.append(tmp)
 
@@ -93,11 +113,13 @@ def main():
         print(combo)
 
         combo = combo.with_columns(
-            pl.Series('qvalue', scipy.stats.false_discovery_control(combo['pval'].to_numpy()))
+            pl.Series('qvalue', scipy.stats.false_discovery_control(combo['pval'].to_numpy())),
+            pl.Series('qvalue_perm',  scipy.stats.false_discovery_control(combo['pval_perm'].to_numpy())),
+            pl.Series('qvalue_pcc',  scipy.stats.false_discovery_control(combo['PCC_pval'].to_numpy()))
         )
 
         combined_savepath = os.path.join(model_fld, f"{date_and_time}-{model_fld.split('-')[-1]}-signed-distances.csv.gz")
-        with gzip.open(combined_savepath, 'wb') as f:
+        with gzip.open(combined_savepath, 'wb', compresslevel=4) as f:
             combo.write_csv(f)
         print(f"Saved combined signed distances to {combined_savepath}")
 

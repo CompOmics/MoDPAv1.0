@@ -54,15 +54,15 @@ if __name__ == "__main__":
     print(f"Saving to          : {args.output}")
     latent.to_pickle(args.output, compression='gzip')
 
-    print("Reconstructing...")
-    _rec_chunks = []
-    for _i in range(0, len(latent), _batch):
-        _rec = vae.decode(latent.values[_i:_i+_batch])
-        _rec_chunks.append(_rec.numpy())
-    reconstructed = pd.DataFrame(np.concatenate(_rec_chunks, axis=0), index=index_clean)
+    # print("Reconstructing...")
+    # _rec_chunks = []
+    # for _i in range(0, len(latent), _batch):
+    #     _rec = vae.decode(latent.values[_i:_i+_batch])
+    #     _rec_chunks.append(_rec.numpy())
+    # reconstructed = pd.DataFrame(np.concatenate(_rec_chunks, axis=0), index=index_clean)
 
-    rec_output = os.path.join(args.model, "Reconstruction.pkl.gz")
-    print(f"Reconstr. shape    : {reconstructed.shape}")
-    print(f"Saving to          : {rec_output}")
-    reconstructed.to_pickle(rec_output, compression='gzip')
+    # rec_output = os.path.join(args.model, "Reconstruction.pkl.gz")
+    # print(f"Reconstr. shape    : {reconstructed.shape}")
+    # print(f"Saving to          : {rec_output}")
+    # reconstructed.to_pickle(rec_output, compression='gzip')
     print("Done.")

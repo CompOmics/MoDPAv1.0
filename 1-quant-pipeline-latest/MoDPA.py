@@ -85,10 +85,10 @@ class MoDPA:
         '''
         binary_matrix = self.modpa_matrix > 0
         # Filter columns first
-        cols_to_keep = binary_matrix.apply(sum, axis=0) >= self.thresh[1]
+        cols_to_keep = binary_matrix.sum(axis=0) >= self.thresh[1]
         binary_cols_filtered = binary_matrix.loc[:, cols_to_keep]
         # Filter rows based on filtered columns
-        rows_to_keep = binary_cols_filtered.apply(sum, axis=1) >= self.thresh[0]
+        rows_to_keep = binary_cols_filtered.sum(axis=1) >= self.thresh[0]
         # Apply both filters to original matrix
         self.modpa_matrix = self.modpa_matrix.loc[rows_to_keep, cols_to_keep].copy(deep=True)
         # Remove any remaining all-NaN rows/columns

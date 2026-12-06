@@ -1,4 +1,4 @@
-"""Tests for the tryptic co-peptide logic in `4-PTM-pairs-annotation/scripts/s10_tryptic.py`.
+"""Tests for the tryptic co-peptide logic in `3-PTM-pairs-annotation/scripts/s10_tryptic.py`.
 
 `cuts_of` and `shares` decide the `same_peptide_std` and `same_peptide_modblocked` flags,
 which report how many associated PTM pairs could be quantified from overlapping PSM sets.
@@ -11,7 +11,7 @@ import pytest
 
 from conftest import load_functions
 
-s10 = load_functions("4-PTM-pairs-annotation/scripts/s10_tryptic.py", ["cuts_of", "shares"])
+s10 = load_functions("3-PTM-pairs-annotation/scripts/s10_tryptic.py", ["cuts_of", "shares"])
 cuts_of = s10.cuts_of
 shares = s10.shares
 

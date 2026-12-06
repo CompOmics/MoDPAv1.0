@@ -1,8 +1,8 @@
 # Step 2. VAE training and PTM association scoring
 
 This folder embeds the MoDPA matrix into a latent space with a variational autoencoder, selects a
-model, and scores every PTM pair by the signed distance correlation of their latent
-representations.
+model, scores every PTM pair by the cosine similarity of their latent representations, and builds
+and clusters the network.
 
 A GPU is recommended for training. See `../env-wsl-gpu.yml` and `../setup-wsl-gpu.sh`.
 
@@ -29,7 +29,7 @@ A saved model is a folder holding `config.json` and `vae.weights.h5`, which is w
 ### 1. Grid search
 
 ```bash
-python VAE_gridsearch_subprocess.py <MoDPA matrix .pkl.gz> -f <output folder>
+python VAE_gridsearch_train_test_val.py <MoDPA matrix .pkl.gz> -f <output folder> [-p <grid JSON>]
 ```
 
 Trains every hyperparameter combination. The grid is either the one written in `build_param_grid`
@@ -41,12 +41,19 @@ operating system within a long-running process, so training the whole grid in on
 accumulates memory until the machine fails. A subprocess returns all of its memory when it exits.
 The same file is both the driver and the worker; the driver never imports TensorFlow.
 
+The rows (PTM events) are split 80 / 10 / 10 into training, validation and test sets, grouped by
+protein so that sites of one protein never sit on both sides, and stratified by modification type
+and detection frequency. Early stopping monitors the validation loss (`--monitor`). The split is
+written once to `<output folder>/split.csv` (with `split-params.json`) and reused by every model of
+the grid and by step 2. `--split-file` reuses an existing split, `--split-seed`, `--val-frac`,
+`--test-frac` and `--max-holdout-share` control a new one.
+
 Progress is checkpointed to `<output folder>/.checkpoint.json` by parameter tuple, so rerunning the
 same command resumes rather than restarting. `--restart-from <n>` reruns from a given iteration
 onwards.
 
-Useful options: `-e` early stopping patience, `-b` batch size, `-l` learning rate, `--free-bits`,
-`--gpu`, and `--nondeterministic-ops` to trade bitwise reproducibility for speed.
+Useful options: `-e` early stopping patience, `--max-epochs`, `-b` batch size, `-l` learning rate,
+`--free-bits`, `--gpu`, and `--nondeterministic-ops` to trade bitwise reproducibility for speed.
 
 Each trained model is written to `<output folder>/<timestamp>-s<seed>-<name>/`. The seed is derived
 from the parameter tuple, so the folder name identifies the run rather than decorating it, and a
@@ -58,18 +65,23 @@ to `<output folder>/original.pkl.gz`.
 ### 2. Select a model
 
 ```bash
-python VAE_validation.py <output folder> [--data <matrix .pkl.gz>]
+python VAE_validation.py <output folder> [--data <matrix .pkl.gz>] [--split <split.csv>]
 ```
 
-Evaluates every model in the folder and ranks them. Distortion is measured per sample and only over
-observed entries, because a single cosine over all observed entries at once is norm weighted and
-can rank models in the opposite order. `n_active` and `kl_total` are reported next to it: a model
-that has collapsed onto a few latent dimensions can reconstruct well while carrying a latent code
-that is useless for distances, so reconstruction alone must not decide the ranking.
+Evaluates every model in the folder and ranks them on the validation rows. The grid must have been
+trained with `VAE_gridsearch_train_test_val.py`, which writes `<output folder>/split.csv`; models
+whose `provenance.json` records no split, or a different split, are skipped.
 
-Writes `models_summary.csv` and, when replicates are present, `models_summary_by_cell.csv`.
+Distortion is measured per sample and only over observed entries, because a single cosine over all
+observed entries at once is norm weighted and can rank models in the opposite order. It is reported
+separately for the train, validation and test rows (`train_*`, `val_*`, `test_*`), with the
+train - validation gap. Rank on `val_*` only; read `test_*` for the chosen model. `n_active`,
+`n_informative` and `kl_total` are reported next to it: a model that has collapsed onto a few
+latent dimensions can reconstruct well while carrying a latent code that is useless for distances,
+so reconstruction alone must not decide the ranking.
 
-If the trainer used the full matrix for training and validation, every number is in-sample.
+Writes `models_summary_v3.csv`, `models_per_dimension_v3.csv` and, when replicates are present,
+`models_summary_by_cell_v3.csv`.
 
 ### 3. Encode
 
@@ -80,31 +92,48 @@ python VAE_encode.py <model folder> <matrix .pkl.gz>
 Writes `Latent-space.pkl.gz` and `Reconstruction.pkl.gz` into the model folder. The bracketed
 modification name is stripped from the index here, so a row identified as
 `P04637|15|S|[21]Phospho` in the matrix becomes the node `P04637|15|S|21`. That is the node format
-used by every downstream step.
+used by every downstream step. Step 4 encodes the matrix itself, so this step is needed only for
+the latent space as a file and for `calculate_sdcorr.py`.
 
 ### 4. Score PTM pairs
 
 ```bash
-python calculate_sdcorr.py <model folder>
+python calculate_cosine_null.py <model folder> <matrix .pkl.gz>
 ```
 
-Reads `Latent-space.pkl.gz` from the model folder and computes, for every pair of PTM events, the
-distance correlation, its permutation-free t-test p-value, the Pearson correlation, and the signed
-distance correlation (SDCor), which is the distance correlation carrying the sign of the Pearson
-correlation. Pairs are processed in batches by a process pool, with partial results written to disk
-and removed once combined. Benjamini-Hochberg correction is applied over all pairs.
+Encodes the matrix with the model (mu, dropout off), keeps the informative latent dimensions
+(`snr = var(mu) / mean(exp(logvar))` above `--snr-threshold`, 1 by default), centres each kept
+dimension, and computes the cosine for every pair of PTM events. The null is the cosine between
+every real PTM event and fake latent vectors drawn from a multivariate normal with the covariance
+of the real latent space (`--null-mode gaussian`, the default), so it asks how similar two PTM
+events drawn independently from this population are. Each real pair gets an empirical p-value
+against the pooled null scores, and Benjamini-Hochberg q-values over all pairs.
 
-Writes `<datetime>-<run name>-signed-distances.csv.gz` into the model folder, with the columns
-`nodeA`, `nodeB`, `Score`, `pval`, `distance`, `PCC` and `qvalue`. `Score` is the SDCor and
-`distance` is its magnitude.
+Writes, into the model folder or `--out-dir`:
 
-This file is the MoDPA association list, and it is the input of steps 3, 4 and 5.
+| File | Contents |
+| --- | --- |
+| `<datetime>-<model>-cosine-gaussian-snr1.parquet` | the association list: `nodeA`, `nodeB`, `cosine`, `pval`, `qvalue` |
+| `...-thresholds.csv` | real and null pair counts and the estimated FDR at a grid of cosine thresholds |
+| `...-params.json` | settings, kept dimensions and null quantiles |
+
+This file is the MoDPA association list of the published network, and the input of step 5.
+
+`calculate_sdcorr.py <model folder>` computes the score of the first submission instead, the signed
+distance correlation (SDCor) between the rows of `Latent-space.pkl.gz` (distance correlation with
+the sign of the Pearson correlation, t-test p-values, Benjamini-Hochberg q-values). It writes
+`<datetime>-<run name>-signed-distances.csv.gz` with the columns `nodeA`, `nodeB`, `Score`, `pval`,
+`distance`, `PCC` and `qvalue`, 2.0 GB to 2.4 GB per model of the grid `2026-11-27-noffpe2`. The sensitivity analysis uses it for
+comparison only.
 
 ### 5. Build and cluster the network
 
 ```bash
-python build_modpa_network.py <model folder>/<datetime>-<run name>-signed-distances.csv.gz
+python build_modpa_network.py <model folder>/<datetime>-<model>-cosine-gaussian-snr1.parquet --score-col cosine --prefix <prefix>
 ```
+
+The published network was built with `--prefix 20261127-cosine`. `--score-col` names the score
+column of the association list (`Score`, the default, for a `-signed-distances.csv.gz` file).
 
 Filters the association list, builds the network, partitions it with Leiden, annotates the
 partition with protein-level information from a FASTA file, and writes two CSV files into the
@@ -115,14 +144,16 @@ directory of the association list:
 | `<prefix>-filtered-distances.csv` | one row per retained edge, with the annotation columns added by `parse_network` |
 | `<prefix>-Leiden-clusters.csv` | one row per node, with its cluster and the protein annotations |
 
-The prefix defaults to `<today>-True-data`, matching the published files. An edge is kept when
-`Score >= --min-score` (0.6 by default) and `qvalue < --qvalue` (0.05 by default); edges flagged as
-a potential artefact are annotated, not removed. Leiden runs on the RBConfiguration objective
+The prefix defaults to `<today>`. An edge is kept when its score is at least `--min-score` (0 by
+default, so every positive association) and its q-value is below `--qvalue` (0.05 by default).
+Until 2026-11-28 the default was 0.6; with the cosine null that threshold removes no significant
+positive pair, only the significant negative ones, which a threshold of 0 also removes. Edges
+flagged as a potential artefact are annotated, not removed. Leiden runs on the RBConfiguration objective
 with `--resolution` 2, `--n-iterations` 2 and `--seed` 42.
 
 `--unweighted` clusters the network without edge weights, so every retained edge counts equally and
 the partition depends on the topology alone rather than on the association scores. The default is
-the weighted partition, using the absolute SDCor as the edge weight, which is the one used
+the weighted partition, using the absolute score as the edge weight, which is the one used
 throughout the published analysis. The unweighted partition is written to
 `<prefix>-Leiden-unweighted-clusters.csv`, so the two never overwrite each other. Existing output is
 not overwritten unless `--overwrite` is given.
@@ -143,25 +174,46 @@ which is the list the published run was built with. The list has to be that same
 join is on both and an unnamed PTM event is an error rather than a blank. Without `--ptm-names` the
 cluster table carries the accession alone, which is what every downstream step reads.
 
-These two files are the network input of steps 3, 4 and 5.
+These two files are the network input of stages 3, 4 and 5 of the repository.
+
+## Reference networks without the VAE
+
+| Script | Purpose |
+| --- | --- |
+| `calculate_cosine_null_baseline.py` | plain-cosine baseline: cosine between the rows of the input matrix itself, with the same Gaussian null as `calculate_cosine_null.py` |
+| `calculate_sdcorr_baseline.py` | plain signed-distance-correlation baseline: the columns of `calculate_sdcorr.py`, computed on the rows of the input matrix |
+| `make_detection_matrix.py` | detection-only reference of one grid search: writes the binary detection matrix (1 = measured, NaN = not) to `<grid>-detection-only/detection.pkl.gz` and runs `calculate_cosine_null_baseline.py` and `calculate_sdcorr_baseline.py` on it with their defaults (`--skip-sdcorr` leaves the slow second one out). It shows how much co-detection alone explains. Usage: `python make_detection_matrix.py <grid folder>`. Build the network with `build_modpa_network.py` (step 5); the literature search is in `3-PTM-pairs-annotation/work_noffpe/` |
+
+For the manuscript, the two reference networks were built from the input of the grid
+`2026-11-27-noffpe2`:
+
+```bash
+python calculate_cosine_null_baseline.py 2026-11-27-noffpe2/original.pkl.gz --out-dir 2026-11-27-noffpe2
+python make_detection_matrix.py 2026-11-27-noffpe2 --skip-sdcorr
+```
 
 ## Diagnostics
 
 | Script | Purpose |
 | --- | --- |
+| `VAE_collapse_survey.py` | KL, posterior width and signal-to-noise ratio of every latent dimension, for every model under one or more folders |
 | `VAE_inspect_kl_per_dimension.py` | raw KL in nats carried by each latent dimension, written to CSV. Not floored by `free_bits`, so it shows whether a `free_bits` threshold is sensible |
 | `modpa_matrix_sparsity.py` | sparsity of a MoDPA matrix, with observation histograms per PTM event and per MS run |
 
 ## Model outputs
 
-`MoDPA_models.tar.gz` (9.9 GB) holds the trained models, that is `config.json`, `vae.weights.h5`
-and `provenance.json` per run. It is not tracked in git and is part of the Zenodo release.
+`20261127-MoDPA-models.tar.gz` (3.9 GB) unpacks to `2026-11-27-noffpe2/` (4.0 GB), the grid of the published network: its input
+matrix (`original.pkl.gz`), split, grid and model selection tables, and the 10 models (latent
+dimension 16, 32, 96, 128 and 192 in the top folder, four replicates at d = 64 in `64d/`, the
+reference wonderful_greider in `64d-REF/`). Each model folder holds `config.json`,
+`vae.weights.h5`, `provenance.json`, `history.csv`, `split.csv`, `Latent-space.pkl.gz`, the cosine
+association list of step 4 and the network of step 5. The plain-cosine baseline association list
+and its network (`From-baseline-cosine-*.csv`) are in the top folder. The signed distance
+correlation lists (`-signed-distances.csv.gz`, 2.0 GB to 2.4 GB each) were left out; rerun
+`calculate_sdcorr.py` to make them.
 
-**Weights only.** The latent spaces and the association lists were removed to bring the archive
-within the Zenodo size limit, so steps 3 and 4 above have to be rerun on the unpacked models before
-anything downstream can use them. Encoding is quick; scoring all PTM pairs is quadratic in the
-number of PTM events and writes 1.2 GB to 1.3 GB per run, so regenerate only the runs that are
-needed. See the data availability section of the root README.
+The archive and the unpacked folder are excluded from git by `.gitignore`; the archive is part of the Zenodo release. See the data
+availability section of the root README.
 
 ## `Sensitivity-analysis/`
 

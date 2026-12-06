@@ -1,0 +1,7 @@
+tier,significant,network,network_copeptide,significant_in_network,retained_pct
+1 explicit crosstalk,19,19,17,19,100.0
+2 shared enzyme,6,6,1,6,100.0
+3 same protein,926,926,826,926,100.0
+4 complex or interaction,249,249,0,249,100.0
+5 both sites annotated,5479,5446,0,5446,99.3977003102756
+unsupported,14271,14197,917,14197,99.48146590988718

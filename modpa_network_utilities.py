@@ -158,11 +158,19 @@ def add_protein_annotations(clusters_df: pd.DataFrame, proteins: pd.DataFrame) -
 
 def parse_network(
     p,
-    min_score: float,
+    min_score: float = -1.0,
     qvalue: float = 0.05,
     adjacency_window: int = 5,
+    score_column: str = "Score",
+    qvalue_col: str = "qvalue",
 ) -> pl.LazyFrame:
     """Lazily parse, filter, and annotate a MoDPA edge table.
+
+    ``p`` is a CSV or Parquet file (chosen by the ``.parquet`` extension), as a
+    string or a path. ``score_column`` names the association score in that file
+    (e.g. ``"cosine"``); it is renamed to ``Score`` so the result works with the
+    other functions in this module. The file must not also contain a column
+    already called ``Score`` in that case.
 
     CSV scanning, score/q-value filtering, node decomposition, and edge
     annotation are kept in a lazy query. A small validation query is
@@ -175,9 +183,15 @@ def parse_network(
     """
     # Filter as early as possible so rejected rows never reach the more
     # expensive string parsing and annotation expressions.
-    edges = pl.scan_csv(p).filter(
+    edges = pl.scan_parquet(p) if str(p).endswith(".parquet") else pl.scan_csv(p)
+    if score_column != "Score":
+        if "Score" in edges.columns:
+            edges = edges.drop("Score")
+        edges = edges.rename({score_column: "Score"})   # Rename the user-specified score column to "Score" 
+                                                        # for compatibility with downstream functions.
+    edges = edges.filter(
         pl.col("Score") >= min_score,
-        pl.col("qvalue") < qvalue,
+        pl.col(qvalue_col) < qvalue,
     )
 
     # Fixed-size structs avoid eager Python-level parsing and remain compatible
@@ -335,6 +349,7 @@ def discover_runs(
     reference_subdir: str,
     replicate_subdir: str,
     excluded_dims: set[int] = frozenset(),
+    target_files_suffix = "-signed-distances.csv.gz"
 ) -> pd.DataFrame:
     """Locate the signed-distance file of every model run under `model_root`.
 
@@ -366,7 +381,7 @@ def discover_runs(
             matches = sorted(
                 os.path.join(run_dir, filename)
                 for filename in os.listdir(run_dir)
-                if filename.endswith("-signed-distances.csv.gz")
+                if filename.endswith(target_files_suffix)
                 and os.path.isfile(os.path.join(run_dir, filename))
             )
             if not matches:

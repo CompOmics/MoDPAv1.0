@@ -1,0 +1,7 @@
+,network_edges,within_cluster,within_pct
+1 explicit crosstalk,19,17,89.47368421052632
+2 shared enzyme,6,3,50.0
+3 same protein,926,915,98.81209503239741
+4 complex or interaction,249,214,85.94377510040161
+5 both sites annotated,5446,5125,94.10576569959603
+unsupported,14197,11972,84.3276748608861

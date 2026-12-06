@@ -68,7 +68,13 @@ def parse_cli() -> argparse.Namespace:
     )
     parser.add_argument(
         "associations", type=str, 
-        help="Path to the association list written by calculate_sdcorr.py, that is <datetime>-<run name>-signed-distances.csv.gz."
+        help="Path to the association list written by calculate_sdcorr.py, that is <datetime>-<run name>-signed-distances.csv.gz, "
+             "or by calculate_cosine_null.py, that is <datetime>-<run name>-cosine-<null mode>.parquet (use --score-col cosine)."
+    )
+    parser.add_argument(
+        "--score-col", type=str, default="Score",
+        help="Column holding the edge score, used for the --min-score filter and as the Leiden edge weight. "
+             "Use 'cosine' for the output of calculate_cosine_null.py. Default: Score."
     )
     parser.add_argument(
         "-o", "--output-dir", type=str, default=None,
@@ -79,8 +85,11 @@ def parse_cli() -> argparse.Namespace:
         help="Prefix of the two output file names. Defaults to <today>."
     )
     parser.add_argument(
-        "--min-score", type=float, default=0.6,
-        help="Minimum signed score of a retained edge. The test uses the signed score, so anti-correlated pairs are discarded. Default: 0.6."
+        "--min-score", type=float, default=0.0,
+        help="Minimum signed score of a retained edge (inclusive). The test uses the signed score, so "
+             "anti-correlated pairs are discarded. Default: 0, i.e. every positive association that "
+             "passes --qvalue (a pair with a score of exactly 0 is never significant). Until "
+             "2026-11-28 the default was 0.6, which removes no significant positive cosine pair."
     )
     parser.add_argument(
         "--qvalue", type=float, default=0.05,
@@ -97,8 +106,8 @@ def parse_cli() -> argparse.Namespace:
         action="store_true",
         help=(
             "Cluster the network without edge weights, so every retained edge "
-            "counts equally. By default the absolute signed distance "
-            "correlation is used as the edge weight."
+            "counts equally. By default the absolute 'Score' "
+            "is used as the edge weight."
         ),
     )
     parser.add_argument(
@@ -304,9 +313,10 @@ def main():
         min_score=args.min_score,
         qvalue=args.qvalue,
         adjacency_window=args.adjacency_window,
+        score_column=args.score_col,
     ).collect(engine="streaming")
     print(
-        f"Filtered network (Score >= {args.min_score}, qvalue < {args.qvalue}): "
+        f"Filtered network ({args.score_col} >= {args.min_score}, qvalue < {args.qvalue}): "
         f"{count_nodes(edges):,} nodes, {count_edges(edges):,} edges"
     )
     if not edges.height:
@@ -334,7 +344,7 @@ def main():
     edges.write_csv(edges_path)
     clusters_df.to_csv(clusters_path, index=False)
 
-    weighting = "unweighted" if args.unweighted else "weighted by absolute SDCor"
+    weighting = "unweighted" if args.unweighted else f"weighted by absolute {args.score_col}"
     n_clusters = clusters_df["LeidenCluster"].nunique()
     proteins_per_cluster = clusters_df.groupby("LeidenCluster")["UniAcc"].nunique()
     n_large = int((proteins_per_cluster >= args.min_proteins).sum())

@@ -1,0 +1,4 @@
+class,projects,runs,detections,runs_pct,detections_pct,projects_in_SuppData1
+Peptide-level enrichment,52,861,277226,44.75051975051975,89.64781285672247,70
+Non-enriched,95,861,26984,44.75051975051975,8.725936896704491,265
+Protein-level enrichment,23,202,5029,10.4989604989605,1.6262502465730388,72

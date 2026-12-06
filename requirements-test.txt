@@ -14,9 +14,8 @@ scipy
 # import line pulls in duckdb.
 duckdb
 
-# tests/test_validate_edges.py imports validate_edges.py, which imports both.
+# tests/conftest.py sets the Agg backend; topology_compare.py draws its figures.
 matplotlib
-seaborn
 
 # tests/test_topology_compare.py and the module it tests.
 networkx
@@ -24,5 +23,5 @@ igraph
 leidenalg
 scikit-learn
 
-# Used by modpa_network_utilities.py and 4-PTM-pairs-annotation/scripts/_common.py.
+# Used by modpa_network_utilities.py and 3-PTM-pairs-annotation/scripts/_common.py.
 polars

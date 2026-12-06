@@ -1,0 +1,306 @@
+stId,name,FDR,entities_found,entities_tot,reactions_found,reactions_tot,token
+R-HSA-109581,Apoptosis,0.2440411501424573,3,49,,,local-reactome-v97-background-1460
+R-HSA-111458,Formation of apoptosome,0.2440411501424573,1,3,,,local-reactome-v97-background-1460
+R-HSA-111461,Cytochrome c-mediated apoptotic response,0.2440411501424573,1,3,,,local-reactome-v97-background-1460
+R-HSA-111995,phospho-PLA2 pathway,0.2440411501424573,1,2,,,local-reactome-v97-background-1460
+R-HSA-112411,MAPK1 (ERK2) activation,0.2440411501424573,1,3,,,local-reactome-v97-background-1460
+R-HSA-1181150,Signaling by NODAL,0.2440411501424573,1,3,,,local-reactome-v97-background-1460
+R-HSA-1502540,Signaling by Activin,0.2440411501424573,1,2,,,local-reactome-v97-background-1460
+R-HSA-164944,Nef and signal transduction,0.2440411501424573,1,2,,,local-reactome-v97-background-1460
+R-HSA-164952,The role of Nef in HIV-1 replication and disease pathogenesis,0.2440411501424573,1,3,,,local-reactome-v97-background-1460
+R-HSA-202670,ERKs are inactivated,0.2440411501424573,1,3,,,local-reactome-v97-background-1460
+R-HSA-211728,Regulation of PAK-2p34 activity by PS-GAP/RHG10,0.2440411501424573,1,1,,,local-reactome-v97-background-1460
+R-HSA-211736,Stimulation of the cell death response by PAK-2p34,0.2440411501424573,1,1,,,local-reactome-v97-background-1460
+R-HSA-2454202,Fc epsilon receptor (FCERI) signaling,0.2440411501424573,2,24,,,local-reactome-v97-background-1460
+R-HSA-2559580,Oxidative Stress Induced Senescence,0.2440411501424573,2,23,,,local-reactome-v97-background-1460
+R-HSA-2871796,FCERI mediated MAPK activation,0.2440411501424573,2,7,,,local-reactome-v97-background-1460
+R-HSA-389359,CD28 dependent Vav1 pathway,0.2440411501424573,1,3,,,local-reactome-v97-background-1460
+R-HSA-397014,Muscle contraction,0.2440411501424573,2,25,,,local-reactome-v97-background-1460
+R-HSA-399997,Acetylcholine regulates insulin secretion,0.2440411501424573,1,3,,,local-reactome-v97-background-1460
+R-HSA-429958,mRNA decay by 3' to 5' exoribonuclease,0.2440411501424573,1,1,,,local-reactome-v97-background-1460
+R-HSA-445355,Smooth Muscle Contraction,0.2440411501424573,2,14,,,local-reactome-v97-background-1460
+R-HSA-446107,Type I hemidesmosome assembly,0.2440411501424573,1,3,,,local-reactome-v97-background-1460
+R-HSA-447115,Interleukin-12 family signaling,0.2440411501424573,2,18,,,local-reactome-v97-background-1460
+R-HSA-449147,Signaling by Interleukins,0.2440411501424573,4,76,,,local-reactome-v97-background-1460
+R-HSA-450341,Activation of the AP-1 family of transcription factors,0.2440411501424573,1,3,,,local-reactome-v97-background-1460
+R-HSA-5218920,VEGFR2 mediated vascular permeability,0.2440411501424573,2,11,,,local-reactome-v97-background-1460
+R-HSA-5357801,Programmed Cell Death,0.2440411501424573,3,56,,,local-reactome-v97-background-1460
+R-HSA-75205,Dissolution of Fibrin Clot,0.2440411501424573,1,2,,,local-reactome-v97-background-1460
+R-HSA-879415,Advanced glycosylation endproduct receptor signaling,0.2440411501424573,1,2,,,local-reactome-v97-background-1460
+R-HSA-8950505,Gene and protein expression by JAK-STAT signaling after Interleukin-12 stimulation,0.2440411501424573,2,14,,,local-reactome-v97-background-1460
+R-HSA-9013148,CDC42 GTPase cycle,0.2440411501424573,3,46,,,local-reactome-v97-background-1460
+R-HSA-9013149,RAC1 GTPase cycle,0.2440411501424573,3,54,,,local-reactome-v97-background-1460
+R-HSA-9013404,RAC2 GTPase cycle,0.2440411501424573,3,31,,,local-reactome-v97-background-1460
+R-HSA-9013406,RHOQ GTPase cycle,0.2440411501424573,3,26,,,local-reactome-v97-background-1460
+R-HSA-9013408,RHOG GTPase cycle,0.2440411501424573,2,26,,,local-reactome-v97-background-1460
+R-HSA-9013409,RHOJ GTPase cycle,0.2440411501424573,2,26,,,local-reactome-v97-background-1460
+R-HSA-9020591,Interleukin-12 signaling,0.2440411501424573,2,15,,,local-reactome-v97-background-1460
+R-HSA-9627069,Regulation of the apoptosome activity,0.2440411501424573,1,3,,,local-reactome-v97-background-1460
+R-HSA-9634635,Estrogen-stimulated signaling through PRKCZ,0.2440411501424573,1,2,,,local-reactome-v97-background-1460
+R-HSA-9635465,Suppression of apoptosis,0.2440411501424573,1,3,,,local-reactome-v97-background-1460
+R-HSA-9652169,Signaling by MAP2K mutants,0.2440411501424573,1,3,,,local-reactome-v97-background-1460
+R-HSA-9652817,Signaling by MAPK mutants,0.2440411501424573,1,1,,,local-reactome-v97-background-1460
+R-HSA-9732724,IFNG signaling activates MAPKs,0.2440411501424573,1,3,,,local-reactome-v97-background-1460
+R-HSA-9824439,Bacterial Infection Pathways,0.2440411501424573,2,25,,,local-reactome-v97-background-1460
+R-HSA-9842640,Signaling by LTK in cancer,0.2440411501424573,1,3,,,local-reactome-v97-background-1460
+R-HSA-111471,Apoptotic factor-mediated response,0.25914985271749547,1,4,,,local-reactome-v97-background-1460
+R-HSA-112409,RAF-independent MAPK1/3 activation,0.25914985271749547,1,6,,,local-reactome-v97-background-1460
+R-HSA-1295596,Spry regulation of FGF signaling,0.25914985271749547,1,6,,,local-reactome-v97-background-1460
+R-HSA-1474290,Collagen formation,0.25914985271749547,1,6,,,local-reactome-v97-background-1460
+R-HSA-1500931,Cell-Cell communication,0.25914985271749547,3,82,,,local-reactome-v97-background-1460
+R-HSA-162658,Golgi Cisternae Pericentriolar Stack Reorganization,0.25914985271749547,1,5,,,local-reactome-v97-background-1460
+R-HSA-169893,Prolonged ERK activation events,0.25914985271749547,1,6,,,local-reactome-v97-background-1460
+R-HSA-170968,Frs2-mediated activation,0.25914985271749547,1,5,,,local-reactome-v97-background-1460
+R-HSA-194138,Signaling by VEGF,0.25914985271749547,2,28,,,local-reactome-v97-background-1460
+R-HSA-198323,AKT phosphorylates targets in the cytosol,0.25914985271749547,1,6,,,local-reactome-v97-background-1460
+R-HSA-198753,ERK/MAPK targets,0.25914985271749547,1,6,,,local-reactome-v97-background-1460
+R-HSA-2022090,Assembly of collagen fibrils and other multimeric structures,0.25914985271749547,1,5,,,local-reactome-v97-background-1460
+R-HSA-264870,Caspase-mediated cleavage of cytoskeletal proteins,0.25914985271749547,1,6,,,local-reactome-v97-background-1460
+R-HSA-399954,Sema3A PAK dependent Axon repulsion,0.25914985271749547,1,6,,,local-reactome-v97-background-1460
+R-HSA-428540,Activation of RAC1,0.25914985271749547,1,5,,,local-reactome-v97-background-1460
+R-HSA-4420097,VEGFA-VEGFR2 Pathway,0.25914985271749547,2,28,,,local-reactome-v97-background-1460
+R-HSA-444257,RSK activation,0.25914985271749547,1,5,,,local-reactome-v97-background-1460
+R-HSA-446728,Cell junction organization,0.25914985271749547,3,72,,,local-reactome-v97-background-1460
+R-HSA-450282,MAPK targets/ Nuclear events mediated by MAP kinases,0.25914985271749547,1,6,,,local-reactome-v97-background-1460
+R-HSA-456926,Thrombin signalling through proteinase activated receptors (PARs),0.25914985271749547,1,4,,,local-reactome-v97-background-1460
+R-HSA-5654726,Negative regulation of FGFR1 signaling,0.25914985271749547,1,6,,,local-reactome-v97-background-1460
+R-HSA-5654727,Negative regulation of FGFR2 signaling,0.25914985271749547,1,6,,,local-reactome-v97-background-1460
+R-HSA-5654732,Negative regulation of FGFR3 signaling,0.25914985271749547,1,6,,,local-reactome-v97-background-1460
+R-HSA-5654733,Negative regulation of FGFR4 signaling,0.25914985271749547,1,6,,,local-reactome-v97-background-1460
+R-HSA-5668599,RHO GTPases Activate NADPH Oxidases,0.25914985271749547,1,6,,,local-reactome-v97-background-1460
+R-HSA-5674499,Negative feedback regulation of MAPK pathway,0.25914985271749547,1,5,,,local-reactome-v97-background-1460
+R-HSA-74749,Signal attenuation,0.25914985271749547,1,6,,,local-reactome-v97-background-1460
+R-HSA-75153,Apoptotic execution phase,0.25914985271749547,2,28,,,local-reactome-v97-background-1460
+R-HSA-8876493,InlA-mediated entry of Listeria monocytogenes into host cells,0.25914985271749547,1,4,,,local-reactome-v97-background-1460
+R-HSA-9008059,Interleukin-37 signaling,0.25914985271749547,1,5,,,local-reactome-v97-background-1460
+R-HSA-9013423,RAC3 GTPase cycle,0.25914985271749547,2,33,,,local-reactome-v97-background-1460
+R-HSA-9762292,Regulation of CDH11 function,0.25914985271749547,1,4,,,local-reactome-v97-background-1460
+R-HSA-9764302,Regulation of CDH19 Expression and Function,0.25914985271749547,1,4,,,local-reactome-v97-background-1460
+R-HSA-9768919,NPAS4 regulates expression of target genes,0.25914985271749547,1,5,,,local-reactome-v97-background-1460
+R-HSA-9833576,CDH11 homotypic and heterotypic interactions,0.25914985271749547,1,4,,,local-reactome-v97-background-1460
+R-HSA-9958810,"SRC activates STAT3 in a quantitative manner, through Cadherin-11 (CDH11), RAC1 and gp130 (IL6ST)",0.25914985271749547,1,6,,,local-reactome-v97-background-1460
+R-HSA-162909,Host Interactions of HIV factors,0.2642713591994874,2,38,,,local-reactome-v97-background-1460
+R-HSA-2559585,Oncogene Induced Senescence,0.26728463295432736,1,7,,,local-reactome-v97-background-1460
+R-HSA-3928664,Ephrin signaling,0.26728463295432736,1,7,,,local-reactome-v97-background-1460
+R-HSA-5621575,CD209 (DC-SIGN) signaling,0.26728463295432736,1,7,,,local-reactome-v97-background-1460
+R-HSA-881907,Gastrin-CREB signalling pathway via PKC and MAPK,0.26728463295432736,1,7,,,local-reactome-v97-background-1460
+R-HSA-9637690,Response of Mtb to phagocytosis,0.26728463295432736,1,7,,,local-reactome-v97-background-1460
+R-HSA-9700206,Signaling by ALK in cancer,0.26728463295432736,2,39,,,local-reactome-v97-background-1460
+R-HSA-9725370,Signaling by ALK fusions and activated point mutants,0.26728463295432736,2,39,,,local-reactome-v97-background-1460
+R-HSA-9730414,MITF-M-regulated melanocyte development,0.26728463295432736,2,40,,,local-reactome-v97-background-1460
+R-HSA-982772,Growth hormone receptor signaling,0.26728463295432736,1,7,,,local-reactome-v97-background-1460
+R-HSA-169911,Regulation of Apoptosis,0.2734264691191828,1,8,,,local-reactome-v97-background-1460
+R-HSA-202433,Generation of second messenger molecules,0.2734264691191828,1,8,,,local-reactome-v97-background-1460
+R-HSA-211733,Regulation of activated PAK-2p34 by proteasome mediated degradation,0.2734264691191828,1,8,,,local-reactome-v97-background-1460
+R-HSA-3371556,Cellular response to heat stress,0.2734264691191828,2,43,,,local-reactome-v97-background-1460
+R-HSA-9634815,Transcriptional Regulation by NPAS4,0.2734264691191828,1,8,,,local-reactome-v97-background-1460
+R-HSA-9635486,Infection with Mycobacterium tuberculosis,0.2734264691191828,1,8,,,local-reactome-v97-background-1460
+R-HSA-9759475,Regulation of CDH11 Expression and Function,0.2734264691191828,1,8,,,local-reactome-v97-background-1460
+R-HSA-9764260,Regulation of Expression and Function of Type II Classical Cadherins,0.2734264691191828,1,8,,,local-reactome-v97-background-1460
+R-HSA-9925563,Developmental Lineage of Pancreatic Ductal Cells,0.2734264691191828,1,8,,,local-reactome-v97-background-1460
+R-HSA-9933947,Formation of the non-canonical BAF (ncBAF) complex,0.2734264691191828,1,8,,,local-reactome-v97-background-1460
+R-HSA-375165,NCAM signaling for neurite out-growth,0.2756167220025981,1,9,,,local-reactome-v97-background-1460
+R-HSA-389356,Co-stimulation by CD28,0.2756167220025981,1,9,,,local-reactome-v97-background-1460
+R-HSA-445144,Signal transduction by L1,0.2756167220025981,1,9,,,local-reactome-v97-background-1460
+R-HSA-5654736,Signaling by FGFR1,0.2756167220025981,1,9,,,local-reactome-v97-background-1460
+R-HSA-5654741,Signaling by FGFR3,0.2756167220025981,1,9,,,local-reactome-v97-background-1460
+R-HSA-5654743,Signaling by FGFR4,0.2756167220025981,1,9,,,local-reactome-v97-background-1460
+R-HSA-5674400,Constitutive Signaling by AKT1 E17K in Cancer,0.2756167220025981,1,9,,,local-reactome-v97-background-1460
+R-HSA-8876384,Listeria monocytogenes entry into host cells,0.2756167220025981,1,9,,,local-reactome-v97-background-1460
+R-HSA-8940973,RUNX2 regulates osteoblast differentiation,0.2756167220025981,1,9,,,local-reactome-v97-background-1460
+R-HSA-9634638,Estrogen-dependent nuclear events downstream of ESR-membrane signaling,0.2756167220025981,1,9,,,local-reactome-v97-background-1460
+R-HSA-9820448,Developmental Cell Lineages of the Exocrine Pancreas,0.2756167220025981,1,9,,,local-reactome-v97-background-1460
+R-HSA-166208,mTORC1-mediated signalling,0.2794084222795424,1,10,,,local-reactome-v97-background-1460
+R-HSA-187687,Signalling to ERKs,0.2794084222795424,1,10,,,local-reactome-v97-background-1460
+R-HSA-2559583,Cellular Senescence,0.2794084222795424,2,48,,,local-reactome-v97-background-1460
+R-HSA-422356,Regulation of insulin secretion,0.2794084222795424,1,10,,,local-reactome-v97-background-1460
+R-HSA-442742,CREB1 phosphorylation through NMDA receptor-mediated activation of RAS signaling,0.2794084222795424,1,10,,,local-reactome-v97-background-1460
+R-HSA-74751,Insulin receptor signalling cascade,0.2794084222795424,1,10,,,local-reactome-v97-background-1460
+R-HSA-74752,Signaling by Insulin receptor,0.2794084222795424,1,10,,,local-reactome-v97-background-1460
+R-HSA-8939243,RUNX1 interacts with co-factors whose precise effect on RUNX1 targets is not known,0.2794084222795424,1,10,,,local-reactome-v97-background-1460
+R-HSA-8941326,RUNX2 regulates bone development,0.2794084222795424,1,10,,,local-reactome-v97-background-1460
+R-HSA-9933939,Formation of the polybromo-BAF (pBAF) complex,0.2794084222795424,1,10,,,local-reactome-v97-background-1460
+R-HSA-1280215,Cytokine Signaling in Immune system,0.28519302054953155,4,164,,,local-reactome-v97-background-1460
+R-HSA-9006934,Signaling by Receptor Tyrosine Kinases,0.28562549751264266,3,104,,,local-reactome-v97-background-1460
+R-HSA-109606,Intrinsic Pathway for Apoptosis,0.29293639331221244,1,12,,,local-reactome-v97-background-1460
+R-HSA-2173795,Downregulation of SMAD2/3:SMAD4 transcriptional activity,0.29293639331221244,1,12,,,local-reactome-v97-background-1460
+R-HSA-2173796,SMAD2/SMAD3:SMAD4 heterotrimer regulates transcription,0.29293639331221244,1,12,,,local-reactome-v97-background-1460
+R-HSA-390471,Association of TriC/CCT with target proteins during biosynthesis,0.29293639331221244,1,11,,,local-reactome-v97-background-1460
+R-HSA-448424,Interleukin-17 signaling,0.29293639331221244,1,12,,,local-reactome-v97-background-1460
+R-HSA-450294,MAP kinase activation,0.29293639331221244,1,12,,,local-reactome-v97-background-1460
+R-HSA-5627123,RHO GTPases activate PAKs,0.29293639331221244,1,12,,,local-reactome-v97-background-1460
+R-HSA-5663213,RHO GTPases Activate WASPs and WAVEs,0.29293639331221244,1,12,,,local-reactome-v97-background-1460
+R-HSA-9759476,Regulation of Homotypic Cell-Cell Adhesion,0.29293639331221244,2,54,,,local-reactome-v97-background-1460
+R-HSA-9764265,Regulation of CDH1 Expression and Function,0.29293639331221244,2,53,,,local-reactome-v97-background-1460
+R-HSA-9764274,Regulation of Expression and Function of Type I Classical Cadherins,0.29293639331221244,2,53,,,local-reactome-v97-background-1460
+R-HSA-9824585,Regulation of MITF-M-dependent genes involved in pigmentation,0.29293639331221244,1,12,,,local-reactome-v97-background-1460
+R-HSA-9860927,"Turbulent (oscillatory, disturbed) flow shear stress activates signaling by PIEZO1 and integrins in endothelial cells",0.29293639331221244,1,12,,,local-reactome-v97-background-1460
+R-HSA-9933946,Formation of the embryonic stem cell BAF (esBAF) complex,0.29293639331221244,1,12,,,local-reactome-v97-background-1460
+R-HSA-1257604,PIP3 activates AKT signaling,0.2973397217453474,2,61,,,local-reactome-v97-background-1460
+R-HSA-162906,HIV Infection,0.2973397217453474,2,62,,,local-reactome-v97-background-1460
+R-HSA-166166,MyD88-independent TLR4 cascade ,0.2973397217453474,1,15,,,local-reactome-v97-background-1460
+R-HSA-168138,Toll Like Receptor 9 (TLR9) Cascade,0.2973397217453474,1,14,,,local-reactome-v97-background-1460
+R-HSA-168142,Toll Like Receptor 10 (TLR10) Cascade,0.2973397217453474,1,14,,,local-reactome-v97-background-1460
+R-HSA-168164,Toll Like Receptor 3 (TLR3) Cascade,0.2973397217453474,1,15,,,local-reactome-v97-background-1460
+R-HSA-168176,Toll Like Receptor 5 (TLR5) Cascade,0.2973397217453474,1,14,,,local-reactome-v97-background-1460
+R-HSA-168181,Toll Like Receptor 7/8 (TLR7/8) Cascade,0.2973397217453474,1,14,,,local-reactome-v97-background-1460
+R-HSA-190236,Signaling by FGFR,0.2973397217453474,1,15,,,local-reactome-v97-background-1460
+R-HSA-198725,Nuclear Events (kinase and transcription factor activation),0.2973397217453474,1,15,,,local-reactome-v97-background-1460
+R-HSA-3214858,RMTs methylate histone arginines,0.2973397217453474,1,13,,,local-reactome-v97-background-1460
+R-HSA-3371571,HSF1-dependent transactivation,0.2973397217453474,1,14,,,local-reactome-v97-background-1460
+R-HSA-416476,G alpha (q) signalling events,0.2973397217453474,1,14,,,local-reactome-v97-background-1460
+R-HSA-418990,Adherens junctions interactions,0.2973397217453474,2,58,,,local-reactome-v97-background-1460
+R-HSA-421270,Cell-cell junction organization,0.2973397217453474,2,62,,,local-reactome-v97-background-1460
+R-HSA-429914,Deadenylation-dependent mRNA decay,0.2973397217453474,1,13,,,local-reactome-v97-background-1460
+R-HSA-5654738,Signaling by FGFR2,0.2973397217453474,1,15,,,local-reactome-v97-background-1460
+R-HSA-5663202,Diseases of signal transduction by growth factor receptors and second messengers,0.2973397217453474,3,121,,,local-reactome-v97-background-1460
+R-HSA-5675221,Negative regulation of MAPK pathway,0.2973397217453474,1,13,,,local-reactome-v97-background-1460
+R-HSA-9013407,RHOH GTPase cycle,0.2973397217453474,1,15,,,local-reactome-v97-background-1460
+R-HSA-9013424,RHOV GTPase cycle,0.2973397217453474,1,14,,,local-reactome-v97-background-1460
+R-HSA-937061,TRIF (TICAM1)-mediated TLR4 signaling ,0.2973397217453474,1,15,,,local-reactome-v97-background-1460
+R-HSA-9725371,Nuclear events stimulated by ALK signaling in cancer,0.2973397217453474,1,15,,,local-reactome-v97-background-1460
+R-HSA-975138,TRAF6 mediated induction of NFkB and MAP kinases upon TLR7/8 or 9 activation,0.2973397217453474,1,14,,,local-reactome-v97-background-1460
+R-HSA-975155,MyD88 dependent cascade initiated on endosome,0.2973397217453474,1,14,,,local-reactome-v97-background-1460
+R-HSA-975871,MyD88 cascade initiated on plasma membrane,0.2973397217453474,1,14,,,local-reactome-v97-background-1460
+R-HSA-9766229,Degradation of CDH1,0.2973397217453474,1,13,,,local-reactome-v97-background-1460
+R-HSA-9932451,SWI/SNF chromatin remodelers,0.2973397217453474,1,15,,,local-reactome-v97-background-1460
+R-HSA-9934037,Formation of neuronal progenitor and neuronal BAF (npBAF and nBAF),0.2973397217453474,1,13,,,local-reactome-v97-background-1460
+R-HSA-109582,Hemostasis,0.30076177060313253,3,123,,,local-reactome-v97-background-1460
+R-HSA-111996,Ca-dependent events,0.30076177060313253,1,16,,,local-reactome-v97-background-1460
+R-HSA-163685,Integration of energy metabolism,0.30076177060313253,1,16,,,local-reactome-v97-background-1460
+R-HSA-166058,MyD88:MAL(TIRAP) cascade initiated on plasma membrane,0.30076177060313253,1,17,,,local-reactome-v97-background-1460
+R-HSA-168179,Toll Like Receptor TLR1:TLR2 Cascade,0.30076177060313253,1,17,,,local-reactome-v97-background-1460
+R-HSA-168188,Toll Like Receptor TLR6:TLR2 Cascade,0.30076177060313253,1,17,,,local-reactome-v97-background-1460
+R-HSA-181438,Toll Like Receptor 2 (TLR2) Cascade,0.30076177060313253,1,17,,,local-reactome-v97-background-1460
+R-HSA-1989781,PPARA activates gene expression,0.30076177060313253,1,16,,,local-reactome-v97-background-1460
+R-HSA-199418,Negative regulation of the PI3K/AKT network,0.30076177060313253,1,17,,,local-reactome-v97-background-1460
+R-HSA-400206,Regulation of lipid metabolism by PPARalpha,0.30076177060313253,1,17,,,local-reactome-v97-background-1460
+R-HSA-437239,Recycling pathway of L1,0.30076177060313253,1,16,,,local-reactome-v97-background-1460
+R-HSA-5674135,MAP2K and MAPK activation,0.30076177060313253,1,17,,,local-reactome-v97-background-1460
+R-HSA-6802948,Signaling by high-kinase activity BRAF mutants,0.30076177060313253,1,17,,,local-reactome-v97-background-1460
+R-HSA-6811558,"PI5P, PP2A and IER3 Regulate PI3K/AKT Signaling",0.30076177060313253,1,17,,,local-reactome-v97-background-1460
+R-HSA-9013420,RHOU GTPase cycle,0.30076177060313253,1,17,,,local-reactome-v97-background-1460
+R-HSA-9764561,Regulation of CDH1 Function,0.30076177060313253,1,16,,,local-reactome-v97-background-1460
+R-HSA-9856649,Transcriptional and post-translational regulation of MITF-M expression and activity,0.30076177060313253,1,17,,,local-reactome-v97-background-1460
+R-HSA-9958825,Activation of STAT3 by cadherin engagement,0.30076177060313253,1,17,,,local-reactome-v97-background-1460
+R-HSA-111885,Opioid Signalling,0.30442796770526576,1,19,,,local-reactome-v97-background-1460
+R-HSA-112040,G-protein mediated events,0.30442796770526576,1,18,,,local-reactome-v97-background-1460
+R-HSA-112043,PLC beta mediated events,0.30442796770526576,1,18,,,local-reactome-v97-background-1460
+R-HSA-165054,Rev-mediated nuclear export of HIV RNA,0.30442796770526576,1,19,,,local-reactome-v97-background-1460
+R-HSA-165159,MTOR signalling,0.30442796770526576,1,18,,,local-reactome-v97-background-1460
+R-HSA-166016,Toll Like Receptor 4 (TLR4) Cascade,0.30442796770526576,1,18,,,local-reactome-v97-background-1460
+R-HSA-2173793,Transcriptional activity of SMAD2/SMAD3:SMAD4 heterotrimer,0.30442796770526576,1,19,,,local-reactome-v97-background-1460
+R-HSA-2559582,Senescence-Associated Secretory Phenotype (SASP),0.30442796770526576,1,19,,,local-reactome-v97-background-1460
+R-HSA-5683057,MAPK family signaling cascades,0.30442796770526576,2,70,,,local-reactome-v97-background-1460
+R-HSA-6798695,Neutrophil degranulation,0.30442796770526576,2,70,,,local-reactome-v97-background-1460
+R-HSA-9009391,Extra-nuclear estrogen signaling,0.30442796770526576,1,19,,,local-reactome-v97-background-1460
+R-HSA-9012999,RHO GTPase cycle,0.30442796770526576,3,131,,,local-reactome-v97-background-1460
+R-HSA-9035034,RHOF GTPase cycle,0.30442796770526576,1,19,,,local-reactome-v97-background-1460
+R-HSA-9664407,Parasite infection,0.30442796770526576,1,19,,,local-reactome-v97-background-1460
+R-HSA-9664417,Leishmania phagocytosis,0.30442796770526576,1,19,,,local-reactome-v97-background-1460
+R-HSA-9664422,FCGR3A-mediated phagocytosis,0.30442796770526576,1,19,,,local-reactome-v97-background-1460
+R-HSA-9734767,Developmental Cell Lineages,0.30442796770526576,1,19,,,local-reactome-v97-background-1460
+R-HSA-111465,Apoptotic cleavage of cellular proteins,0.3110016325922261,1,20,,,local-reactome-v97-background-1460
+R-HSA-177243,Interactions of Rev with host cellular proteins,0.3110016325922261,1,20,,,local-reactome-v97-background-1460
+R-HSA-390466,Chaperonin-mediated protein folding,0.3110016325922261,1,20,,,local-reactome-v97-background-1460
+R-HSA-9656223,Signaling by RAF1 mutants,0.3110016325922261,1,20,,,local-reactome-v97-background-1460
+R-HSA-9696270,RND2 GTPase cycle,0.3110016325922261,1,20,,,local-reactome-v97-background-1460
+R-HSA-168898,Toll-like Receptor Cascades,0.31121252123649856,1,21,,,local-reactome-v97-background-1460
+R-HSA-194315,Signaling by Rho GTPases,0.31121252123649856,4,208,,,local-reactome-v97-background-1460
+R-HSA-2219528,PI3K/AKT Signaling in Cancer,0.31121252123649856,1,21,,,local-reactome-v97-background-1460
+R-HSA-391251,Protein folding,0.31121252123649856,1,21,,,local-reactome-v97-background-1460
+R-HSA-5687128,MAPK6/MAPK4 signaling,0.31121252123649856,1,21,,,local-reactome-v97-background-1460
+R-HSA-877300,Interferon gamma signaling,0.31121252123649856,1,21,,,local-reactome-v97-background-1460
+R-HSA-9006925,Intracellular signaling by second messengers,0.31121252123649856,2,75,,,local-reactome-v97-background-1460
+R-HSA-9013405,RHOD GTPase cycle,0.31121252123649856,1,21,,,local-reactome-v97-background-1460
+R-HSA-9716542,"Signaling by Rho GTPases, Miro GTPases and RHOBTB3",0.31121252123649856,4,208,,,local-reactome-v97-background-1460
+R-HSA-446652,Interleukin-1 family signaling,0.31549059684369407,1,22,,,local-reactome-v97-background-1460
+R-HSA-5621481,C-type lectin receptors (CLRs),0.31549059684369407,1,22,,,local-reactome-v97-background-1460
+R-HSA-6802946,Signaling by moderate kinase activity BRAF mutants,0.31549059684369407,1,22,,,local-reactome-v97-background-1460
+R-HSA-6802949,Signaling by RAS mutants,0.31549059684369407,1,22,,,local-reactome-v97-background-1460
+R-HSA-6802955,Paradoxical activation of RAF signaling by kinase inactive BRAF,0.31549059684369407,1,22,,,local-reactome-v97-background-1460
+R-HSA-9649948,Signaling downstream of RAS mutants,0.31549059684369407,1,22,,,local-reactome-v97-background-1460
+R-HSA-8953897,Cellular responses to stimuli,0.3200564980176485,4,215,,,local-reactome-v97-background-1460
+R-HSA-202403,TCR signaling,0.3208179456576567,1,23,,,local-reactome-v97-background-1460
+R-HSA-2029482,Regulation of actin dynamics for phagocytic cup formation,0.3208179456576567,1,23,,,local-reactome-v97-background-1460
+R-HSA-2682334,EPH-Ephrin signaling,0.3208179456576567,1,23,,,local-reactome-v97-background-1460
+R-HSA-373755,Semaphorin interactions,0.3208179456576567,1,23,,,local-reactome-v97-background-1460
+R-HSA-8878166,Transcriptional regulation by RUNX2,0.33006719383845246,1,24,,,local-reactome-v97-background-1460
+R-HSA-9013106,RHOC GTPase cycle,0.33006719383845246,1,24,,,local-reactome-v97-background-1460
+R-HSA-8943724,Regulation of PTEN gene transcription,0.3360997363273885,1,25,,,local-reactome-v97-background-1460
+R-HSA-9013026,RHOB GTPase cycle,0.3360997363273885,1,25,,,local-reactome-v97-background-1460
+R-HSA-9856651,MITF-M-dependent gene expression,0.3360997363273885,1,25,,,local-reactome-v97-background-1460
+R-HSA-9860931,Response of endothelial cells to shear stress,0.3360997363273885,1,25,,,local-reactome-v97-background-1460
+R-HSA-187037,Signaling by NTRK1 (TRKA),0.3375089203214294,1,26,,,local-reactome-v97-background-1460
+R-HSA-2029480,Fcgamma receptor (FCGR) dependent phagocytosis,0.3375089203214294,1,26,,,local-reactome-v97-background-1460
+R-HSA-418594,G alpha (i) signalling events,0.3375089203214294,1,26,,,local-reactome-v97-background-1460
+R-HSA-8951664,Neddylation,0.3375089203214294,1,26,,,local-reactome-v97-background-1460
+R-HSA-9764725,Negative Regulation of CDH1 Gene Transcription,0.3375089203214294,1,26,,,local-reactome-v97-background-1460
+R-HSA-9845323,Regulation of endogenous retroelements by Piwi-interacting RNAs (piRNAs),0.3375089203214294,1,26,,,local-reactome-v97-background-1460
+R-HSA-9855142,Cellular responses to mechanical stimuli,0.3375089203214294,1,26,,,local-reactome-v97-background-1460
+R-HSA-168249,Innate Immune System,0.3432804596822148,3,156,,,local-reactome-v97-background-1460
+R-HSA-166520,Signaling by NTRKs,0.3443145322072461,1,27,,,local-reactome-v97-background-1460
+R-HSA-168256,Immune System,0.3443145322072461,6,383,,,local-reactome-v97-background-1460
+R-HSA-6802952,Signaling by BRAF and RAF1 fusions,0.3537197837582712,1,28,,,local-reactome-v97-background-1460
+R-HSA-170834,Signaling by TGF-beta Receptor Complex,0.3704294608261479,1,30,,,local-reactome-v97-background-1460
+R-HSA-438064,Post NMDA receptor activation events,0.3704294608261479,1,30,,,local-reactome-v97-background-1460
+R-HSA-9764560,Regulation of CDH1 Gene Transcription,0.3704294608261479,1,30,,,local-reactome-v97-background-1460
+R-HSA-195258,RHO GTPase Effectors,0.37169924443403113,2,95,,,local-reactome-v97-background-1460
+R-HSA-373760,L1CAM interactions,0.37169924443403113,1,31,,,local-reactome-v97-background-1460
+R-HSA-442755,Activation of NMDA receptors and postsynaptic events,0.37169924443403113,1,31,,,local-reactome-v97-background-1460
+R-HSA-6802957,Oncogenic MAPK signaling,0.37169924443403113,1,31,,,local-reactome-v97-background-1460
+R-HSA-9658195,Leishmania infection,0.37169924443403113,1,31,,,local-reactome-v97-background-1460
+R-HSA-9824443,Parasitic Infection Pathways,0.37169924443403113,1,31,,,local-reactome-v97-background-1460
+R-HSA-1474244,Extracellular matrix organization,0.3786704869092274,1,32,,,local-reactome-v97-background-1460
+R-HSA-3371453,Regulation of HSF1-mediated heat shock response,0.3786704869092274,1,32,,,local-reactome-v97-background-1460
+R-HSA-112314,Neurotransmitter receptors and postsynaptic signal transmission,0.39502453346723915,1,34,,,local-reactome-v97-background-1460
+R-HSA-983168,Antigen processing: Ubiquitination & Proteasome degradation,0.39502453346723915,1,34,,,local-reactome-v97-background-1460
+R-HSA-1280218,Adaptive Immune System,0.3960117692140728,3,175,,,local-reactome-v97-background-1460
+R-HSA-9842860,Regulation of endogenous retroelements,0.41990742568303635,1,37,,,local-reactome-v97-background-1460
+R-HSA-9006936,Signaling by TGFB family members,0.4273574476991895,1,38,,,local-reactome-v97-background-1460
+R-HSA-6807070,PTEN Regulation,0.4329831666329775,1,39,,,local-reactome-v97-background-1460
+R-HSA-8980692,RHOA GTPase cycle,0.4329831666329775,1,39,,,local-reactome-v97-background-1460
+R-HSA-2262752,Cellular responses to stress,0.4514629853682369,3,191,,,local-reactome-v97-background-1460
+R-HSA-112315,Transmission across Chemical Synapses,0.4555963967831512,1,42,,,local-reactome-v97-background-1460
+R-HSA-1266738,Developmental Biology,0.46053547422069396,4,274,,,local-reactome-v97-background-1460
+R-HSA-162599,Late Phase of HIV Life Cycle,0.46053547422069396,1,43,,,local-reactome-v97-background-1460
+R-HSA-68875,Mitotic Prophase,0.4653066718891723,1,44,,,local-reactome-v97-background-1460
+R-HSA-983169,Class I MHC mediated antigen processing & presentation,0.4653066718891723,1,44,,,local-reactome-v97-background-1460
+R-HSA-162582,Signal Transduction,0.4809838863183583,6,446,,,local-reactome-v97-background-1460
+R-HSA-983231,Factors involved in megakaryocyte development and platelet production,0.4839780014559841,1,47,,,local-reactome-v97-background-1460
+R-HSA-9938024,Somatic hypermutation of immunoglobulin genes,0.4839780014559841,1,47,,,local-reactome-v97-background-1460
+R-HSA-162587,HIV Life Cycle,0.489931365597756,1,48,,,local-reactome-v97-background-1460
+R-HSA-1643685,Disease,0.49329572323458964,6,453,,,local-reactome-v97-background-1460
+R-HSA-8878171,Transcriptional regulation by RUNX1,0.4939376332311313,1,49,,,local-reactome-v97-background-1460
+R-HSA-8939211,ESR-mediated signaling,0.49961691397028024,1,50,,,local-reactome-v97-background-1460
+R-HSA-112316,Neuronal System,0.5106000503596768,1,52,,,local-reactome-v97-background-1460
+R-HSA-388841,Regulation of T cell activation by CD28 family,0.5106000503596768,1,52,,,local-reactome-v97-background-1460
+R-HSA-388396,GPCR downstream signalling,0.5159083958962855,1,53,,,local-reactome-v97-background-1460
+R-HSA-372790,Signaling by GPCR,0.5203182079215354,1,54,,,local-reactome-v97-background-1460
+R-HSA-422475,Axon guidance,0.5203182079215354,2,135,,,local-reactome-v97-background-1460
+R-HSA-5673001,RAF/MAP kinase cascade,0.5205720107674332,1,55,,,local-reactome-v97-background-1460
+R-HSA-76002,"Platelet activation, signaling and aggregation",0.5205720107674332,1,55,,,local-reactome-v97-background-1460
+R-HSA-9006931,Signaling by Nuclear Receptors,0.5205720107674332,1,55,,,local-reactome-v97-background-1460
+R-HSA-5684996,MAPK1/MAPK3 signaling,0.5321830005585634,1,57,,,local-reactome-v97-background-1460
+R-HSA-9675108,Nervous system development,0.5368592315788625,2,141,,,local-reactome-v97-background-1460
+R-HSA-9932444,ATP-dependent chromatin remodelers,0.5789076284212702,1,65,,,local-reactome-v97-background-1460
+R-HSA-376176,Signaling by ROBO receptors,0.588746688139665,1,67,,,local-reactome-v97-background-1460
+R-HSA-9938026,Immunoglobulin maturation,0.5961699237939437,1,69,,,local-reactome-v97-background-1460
+R-HSA-9938027,Affinity selection of immunoglobulins,0.5961699237939437,1,69,,,local-reactome-v97-background-1460
+R-HSA-556833,Metabolism of lipids,0.5997442602701718,1,70,,,local-reactome-v97-background-1460
+R-HSA-3247509,Chromatin modifying enzymes,0.617378661198213,1,74,,,local-reactome-v97-background-1460
+R-HSA-5663205,Infectious disease,0.617378661198213,4,341,,,local-reactome-v97-background-1460
+R-HSA-212436,Generic Transcription Pathway,0.6907950549346997,2,187,,,local-reactome-v97-background-1460
+R-HSA-212165,Epigenetic regulation of gene expression,0.7007136243826665,1,93,,,local-reactome-v97-background-1460
+R-HSA-913531,Interferon Signaling,0.7007136243826665,1,93,,,local-reactome-v97-background-1460
+R-HSA-1430728,Metabolism,0.7617999107801355,2,214,,,local-reactome-v97-background-1460
+R-HSA-73857,RNA Polymerase II Transcription,0.7644116782601887,2,216,,,local-reactome-v97-background-1460
+R-HSA-68886,M Phase,0.7743918871771418,1,115,,,local-reactome-v97-background-1460
+R-HSA-4839726,Chromatin organization,0.7749745529623998,1,116,,,local-reactome-v97-background-1460
+R-HSA-69278,"Cell Cycle, Mitotic",0.8703864252295322,1,155,,,local-reactome-v97-background-1460
+R-HSA-74160,Gene expression (Transcription),0.8735073094793258,2,275,,,local-reactome-v97-background-1460
+R-HSA-9824446,Viral Infection Pathways,0.902672020498697,2,298,,,local-reactome-v97-background-1460
+R-HSA-1640170,Cell Cycle,0.9155920397037424,1,189,,,local-reactome-v97-background-1460
+R-HSA-392499,Metabolism of proteins,0.9289195082345137,2,328,,,local-reactome-v97-background-1460
+R-HSA-597592,Post-translational protein modification,0.951998709110384,1,233,,,local-reactome-v97-background-1460
+R-HSA-8953854,Metabolism of RNA,0.9635412400987261,1,257,,,local-reactome-v97-background-1460

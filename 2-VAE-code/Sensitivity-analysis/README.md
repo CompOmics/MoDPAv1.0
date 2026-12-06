@@ -1,221 +1,129 @@
-# Latent-space sensitivity analysis of the PTM co-regulation network
+# Latent-space sensitivity analysis of the PTM association network
 
-`MoDPA-sensisitivity-analysis.ipynb` quantifies how the inferred PTM co-regulation
-network changes with the latent-space dimensionality of the MoDPA model. Every model run
-is compared against a single reference run at the dimensionality used in the manuscript
-(128). Four replicate runs at that same dimensionality are carried through every
-comparison, so the deviation caused by the latent dimensionality can be read against
-ordinary run-to-run variation at a fixed dimensionality.
+`MoDPA-sensisitivity-analysis-20261125.ipynb` quantifies how the PTM association network changes
+with the latent dimensionality of the VAE. Every network is compared with the network of the
+reference model, the one used in the manuscript (`wonderful_greider`, latent dimension 64). Four
+replicate models at that same dimensionality are carried through every comparison, so the effect of
+the latent dimensionality can be read against ordinary run-to-run variation. The plain-cosine
+network built without the VAE (`BL`) is compared in the same way.
 
 ## Contents
 
 | File | Description |
 | --- | --- |
-| `MoDPA-sensisitivity-analysis.ipynb` | The analysis notebook |
-| `topology_compare.py` | Helper module with the topology comparison functions |
-| `2026-09-15_sensitivity_output/` | Figures and tables produced by the run of 2026-09-15 |
+| `MoDPA-sensisitivity-analysis-20261125.ipynb` | the analysis notebook |
+| `topology_compare.py` | helper module with the topology comparison functions |
+| `2026-11-28_sensitivity_output_cosine/` | figures and tables of the run of 2026-11-28 on the cosine scores, the score of the published network |
+| `2026-11-28_sensitivity_output_SDCor/`, `2026-11-28_sensitivity_output_PCC/` | the same run on the signed distance correlation and on the Pearson correlation of the latent vectors, for comparison |
+| `compare-sdcor-cosine-metrics.ipynb` | plots the three runs above side by side |
+| `compare-metrics/` | the figures written by `compare-sdcor-cosine-metrics.ipynb` |
+
+The three output folders were made by an earlier version of the notebook, before the scan over
+Leiden resolutions and seeds was added, so they hold neither the `partition_stability_*` tables nor
+the `AMI_*` figures, and `topology_comparison.csv` has one row per run.
 
 ## Dependencies outside this directory
 
-The notebook imports `modpa_network_utilities.py` from the repository root. The root is
-added to `sys.path` in the first cell, so the notebook must be started from within this
-directory. Four functions are used: `discover_runs`, `parse_network`, `build_graph` and
-`jaccard`.
-
-`topology_compare.py` is imported inside the `topology_summary` function rather than at
-the top of the notebook, and provides `compare_sets`, `threshold_proximity`,
-`indirectness_report`, `common_neighbor_enrichment`, `partition_stability` and
-`plot_cn_comparison`.
-
-No FASTA file and no protein-level annotation are needed. The notebook works on node
-identifiers only.
+The notebook imports `discover_runs`, `parse_network`, `build_graph` and `jaccard` from
+`modpa_network_utilities.py` in the repository root, which the first cell adds to `sys.path`, so the
+notebook must be started from within this directory. `topology_compare.py` provides
+`compare_sets`, `threshold_proximity`, `indirectness_report`, `common_neighbor_enrichment`,
+`partition_stability` and `plot_cn_comparison`. No FASTA file and no protein annotation are needed;
+the notebook works on node identifiers only.
 
 ## Input data
 
-The notebook expects one directory per model run under `MODEL_ROOT`, which defaults to
-`../2-VAE-code/2026-09-10-HumanOnly`:
+The notebook reads the grid `2-VAE-code/2026-11-27-noffpe2` (`MODEL_ROOT = "../2026-11-27-noffpe2"`):
 
 ```
-2026-09-10-HumanOnly/
-├── 20260910-1839-s729727809-reverent_bouman/
+2026-11-27-noffpe2/
+├── <run>/                                           # one model per latent dimension: 16, 32, 96, 128, 192
 │   ├── config.json                                  # contains "latent_dim"
-│   └── ...-signed-distances.csv.gz
-├── ...
-├── 128d/                                            # replicate runs at the reference dimensionality
-│   ├── <run>/
-│   │   ├── config.json
-│   │   └── ...-signed-distances.csv.gz
-│   └── ...
-└── 128d-REF/                                        # exactly one run: the reference
-    └── <run>/
-        ├── config.json
-        └── ...-signed-distances.csv.gz
+│   └── ...-cosine-gaussian-snr1.parquet
+├── 64d/                                             # the four replicate models at latent dimension 64
+│   └── <run>/ ...
+├── 64d-REF/                                         # exactly one model: the reference, wonderful_greider
+│   └── 20261127-1955-s546501087-wonderful_greider/ ...
+└── 20261128-1043-baseline-original-cosine-zero-gaussian.parquet   # BASELINE_EDGES, the network without the VAE
 ```
 
-`discover_runs` scans three locations: `MODEL_ROOT` itself, where `EXCLUDED_DIMS`
-applies; `MODEL_ROOT / REPLICATE_SUBDIR`; and `MODEL_ROOT / REFERENCE_SUBDIR`, which must
-hold exactly one run. The reference and replicate directories are skipped during the scan
-of `MODEL_ROOT`, so no run is counted twice.
+`discover_runs` scans `MODEL_ROOT` itself (where `EXCLUDED_DIMS` applies), `MODEL_ROOT /
+REPLICATE_SUBDIR` and `MODEL_ROOT / REFERENCE_SUBDIR`, which must hold exactly one run. A run
+directory holds a `config.json` with a `latent_dim` field and one file ending in `TARGET_FILES`;
+a directory without them is skipped, and more than one matching file raises a `ValueError`.
 
-A run directory is one that holds a `config.json` with a `latent_dim` field. If the
-reference or replicate directory holds a `config.json` itself, it is treated as a single
-run rather than as a parent of runs. A directory without a `config.json`, and a run
-directory without a `*-signed-distances.csv.gz` file, are both skipped without an error.
-A run directory holding more than one `*-signed-distances.csv.gz` file raises a
-`ValueError`.
-
-The signed-distance files have the columns `nodeA`, `nodeB`, `Score`, `pval`, `distance`,
-`PCC` and `qvalue`. `Score` is the signed distance correlation (SDCor) between two PTMs,
-and `distance` is its magnitude: `distance == abs(Score)` throughout, with the sign of
-`Score` taken from `PCC`. Node identifiers use the format
-`UniProtAccession|Position|Residue|UnimodID`, for example `P04637|15|S|21`.
-
-Each compressed edge list is 1.2 GB to 1.3 GB, and the default `MODEL_ROOT` holds 14 runs
-at the latent dimensionalities 32, 64, 96, 124, 128 (five runs: the reference and four
-replicates), 132, 160, 192, 256 and 512. `REPLICATE_RUNS` therefore holds four labels and
-`COMPARISON_RUNS` nine.
-
-The trained models are in `../MoDPA_models.tar.gz`, which is part of the Zenodo release of this
-repository and is not tracked in git. **That archive holds weights only.** The signed-distance
-files this notebook reads were removed from it to meet the Zenodo size limit, so they have to be
-regenerated from the unpacked models before the notebook can run. Per run, in order:
+The association lists are those of `calculate_cosine_null.py` (columns `nodeA`, `nodeB`, `cosine`,
+`pval`, `qvalue`) and, for the baseline, of `calculate_cosine_null_baseline.py`. They are in the
+grid folder of the Zenodo release; to remake them from the trained models:
 
 ```bash
-python ../VAE_encode.py <model folder> <MoDPA matrix .pkl.gz>
-python ../calculate_sdcorr.py <model folder>
+python ../calculate_cosine_null.py <model folder> ../2026-11-27-noffpe2/original.pkl.gz
+python ../calculate_cosine_null_baseline.py ../2026-11-27-noffpe2/original.pkl.gz --out-dir ../2026-11-27-noffpe2
 ```
 
-This notebook needs all 14 runs, so that is 14 association lists of 1.2 GB to 1.3 GB each, which is
-the expensive part of reproducing this analysis. See the data availability section of the root
-README.
-
-## Installation
-
-The notebook runs in the environment of the repository, created from the repository root:
-
-```bash
-conda env create -f env.yml
-conda activate MoDPA-env
-```
-
-That environment covers everything this directory needs: `polars`, `pandas`, `matplotlib`,
-`seaborn`, `scipy` and `jupyterlab` for the notebook, and `numpy`, `networkx`, `igraph`,
-`leidenalg` and `scikit-learn` for `modpa_network_utilities.py` and `topology_compare.py`.
-
-`leidenalg` and `igraph` ship wheels for the common platforms. If a source build is
-triggered, a C compiler and the igraph C library headers are required; installing
-through conda-forge avoids this.
+To repeat the analysis on the signed distance correlation or on the Pearson correlation, switch to
+the commented `TARGET_FILES`, `SCORE_COL` and `BASELINE_EDGES` lines of the configuration cell; those
+runs read the `-signed-distances.csv.gz` files of `calculate_sdcorr.py` and
+`calculate_sdcorr_baseline.py`, which are not in the grid folder because of their size (2.0 GB to
+2.4 GB each), so make them first.
 
 ## Running
 
-1. Download the model outputs and set `MODEL_ROOT` in the configuration cell.
-2. Confirm that `REFERENCE_SUBDIR` and `REPLICATE_SUBDIR` point at the intended
-   directories.
-3. Restart the kernel and run all cells.
+1. Make the association lists (see above) and check `MODEL_ROOT`, `REFERENCE_SUBDIR`,
+   `REPLICATE_SUBDIR` and `BASELINE_EDGES` in the configuration cell.
+2. Restart the kernel and run all cells, in the `MoDPA-env` environment.
 
-`OUTPUT_DIR` defaults to `./{today}_sensitivity_output` and is created by the
-configuration cell, so a run never writes into the output of an earlier run. All figures
-and tables are written there.
+`OUTPUT_DIR` defaults to `./{today}_sensitivity_output`, so a run never writes into the output of an
+earlier run.
 
-The edge lists are parsed once with `min_score=0`, in `lazy_zero_filtered_edgelists`, and
-`MIN_SCORE` is applied afterwards when the graphs are built, so that the same parsed
-tables serve both the unfiltered and the filtered views.
+## Run labels
 
-## Run labels and the reference
-
-The reference run is the single run under `MODEL_ROOT / REFERENCE_SUBDIR`, and
-`discover_runs` raises an error if that directory does not hold exactly one run. Every
-other run is labelled `{latent_dim:03d}_rep{n}`, with replicate numbers assigned in order
-of directory name, so labels are stable across executions and across machines. The
-reference is labelled `{latent_dim:03d}_ref` and sorts first within its dimensionality.
-`discover_runs` returns the label to directory mapping as the `RUNS` manifest, indexed by
-label, with the columns `latent_dim`, `replicate`, `is_reference`, `directory` and `path`.
-
-Three run groups are derived from the manifest and used throughout:
+Every run is labelled `{latent_dim:03d}_rep{n}`, with replicate numbers assigned in order of
+directory name; the reference is `064_ref` and the baseline `BL`.
 
 | Variable | Contents |
 | --- | --- |
-| `REFERENCE_RUN` | the single reference label, `128_ref` |
-| `REPLICATE_RUNS` | the four replicate runs at 128 dimensions |
-| `COMPARISON_RUNS` | the nine runs at a dimensionality other than 128 |
+| `REFERENCE_RUN` | `064_ref` |
+| `REPLICATE_RUNS` | the four replicates at latent dimension 64, `064_rep1` to `064_rep4` |
+| `COMPARISON_RUNS` | `016_rep1`, `032_rep1`, `096_rep1`, `128_rep1`, `192_rep1` and `BL` |
 
-`REPLICATE_RUNS` and `COMPARISON_RUNS` are selected by the literal label prefix `128_`.
-Change those two lines as well if the reference dimensionality changes.
-
-Most sections iterate over `REPLICATE_RUNS + COMPARISON_RUNS`, that is, 13 comparisons
-against the reference. The replicates therefore appear in every figure and table as the
+`REPLICATE_RUNS` and `COMPARISON_RUNS` are selected by the label prefix `064_`; change those two
+lines if the reference dimensionality changes. Most sections iterate over
+`REPLICATE_RUNS + COMPARISON_RUNS`, so the replicates appear in every figure and table as the
 within-dimensionality baseline.
 
 ## Filtering
 
-`parse_network` keeps an edge when `Score >= min_score` **and** `qvalue < 0.05`. The score
-test uses the **signed** score, so the analysis covers positively correlated PTM pairs
-only and discards strongly anti-correlated ones. The q-value test always applies, also in
-the `min_score=0` tables, which are therefore q-value filtered but not score filtered.
-
-Two filtering levels are used:
-
-* `min_score=0`, in `lazy_zero_filtered_edgelists`, used for the score distributions and
-  for the node-set comparison. At this level all 14 runs hold the same 7,644 nodes, and
-  the node Jaccard index between any two runs is 1.000. The edge counts range from
-  859,312 (32 dimensions) to 21,422,640 (512 dimensions), with 17,102,635 in the
-  reference.
-* `Score >= MIN_SCORE`, 0.6 by default, applied to the same tables when
-  `replicate_graphs_filtered` is built, and used for every network comparison. The
-  reference network then holds 6,491 nodes and 14,591 edges.
-
-The score threshold is applied in two places, the cell that builds `REF_filtered` and the
-cell that builds `replicate_graphs_filtered`. Both read `MIN_SCORE`, so the threshold is
-changed in one place, in the configuration cell.
-
-`parse_network` also annotates each edge with `same_protein`, `position_gap`, `same_site`,
-`same_mod`, `shared_peptide` and `potential_artefact`. An edge is a potential artefact
-when both PTMs carry the same modification and sit within `adjacency_window` (5) residues
-of each other on the same protein, which is the configuration in which a shared peptide
-can produce a correlation that is not biological. These edges are annotated but not
-removed.
-
-> **`shared_peptide` and `potential_artefact` are rough approximations and should be
-> treated with caution.** The proximity rule behind them is not a statement about what was
-> actually measured together. The tryptic test in
-> `../../4-PTM-pairs-annotation/scripts/s10_tryptic.py` is the accurate one. See the root
-> README. Both columns are scheduled for removal.
-
-No section of this notebook reads either column, so the caveat does not affect any result
-reported here.
+Each association list is parsed once with `parse_network`, which keeps an edge when its score is at
+least `MIN_SCORE` (0) and its q-value is below `MAX_QVALUE` (0.05), the same filter as the published
+network. The score test uses the signed score, so only positive associations are kept.
 
 ## Analyses
 
-| Section | Measure | Reference point |
+| Section | Measure | Compared with |
 | --- | --- | --- |
-| Score distribution | `Score` of the unfiltered edges of each run, split by whether the edge is in the filtered reference network | replicate runs at 128 |
-| Retained edge fraction | fraction of the unfiltered edges of a run that the reference network retains | replicate runs at 128 |
-| Node sets | Jaccard index between node sets, unfiltered and at `Score >= MIN_SCORE` | all pairs of runs |
-| Node degree distribution | degree of the filtered nodes of each run, split by presence in the reference network | replicate runs at 128 |
+| Score distribution | score of the edges of each run, split by whether the edge is in the reference network | replicates |
+| Retained edge and node fraction | fraction of the edges and nodes of a run that the reference network also holds | replicates |
+| Node sets | Jaccard index between the node sets of every pair of runs | all pairs |
+| Node degree distribution | degree of the nodes of each run, split by presence in the reference network | replicates |
 | Topology of differing edges | shortest-path distance and common neighbours of the reference edges missing from a run | random non-adjacent node pairs |
-| Partition stability | ARI, NMI and AMI of the Leiden partitions on the common subgraph | replicate runs at 128 |
-| Threshold proximity | median weight of the shared and of the run-specific edges in each network | the two networks against each other |
-| Edge weight correlation | Pearson r between the `Score` values of the edges shared by a run and the reference | replicate runs at 128 |
-| Node degree correlation | Spearman rho between the node degrees shared by a run and the reference | replicate runs at 128 |
+| Partition stability | ARI, NMI and AMI of the Leiden partitions on the common subgraph, at resolutions 0.5, 1, 2, 3 and 4 and with the seeds in `LEIDEN_SEEDS` | replicates |
+| Edge weight correlation | Pearson r between the scores of the edges shared by a run and the reference | replicates |
+| Node degree correlation | Spearman rho between the degrees of the nodes shared by a run and the reference | replicates |
 
-The topology measures characterise the edges present in the reference network but absent
-from a comparison network, always evaluated inside the network that lacks them, and
-always against a null of random non-adjacent node pairs:
+The topology measures characterise the edges present in the reference network and absent from a
+comparison network, evaluated inside the network that lacks them, against random non-adjacent
+node pairs. `indirectness_report` gives the shortest-path distance between the endpoints (2 closes
+a triangle, 3 a square); `common_neighbor_enrichment` counts their shared neighbours, with
+`prob_superiority` the probability that a differing edge has more common neighbours than a random
+non-edge (0.5 means no effect); `partition_stability` restricts both networks to their shared
+nodes, runs Leiden on each and compares the two partitions.
 
-* `indirectness_report` gives the shortest-path distance between the endpoints of a
-  differing edge. It covers triangle closure (distance 2) and square closure (distance 3)
-  in one measure, so it reaches up to path length 3.
-* `common_neighbor_enrichment` counts the shared neighbours of the endpoints, which is
-  the number of triangles the edge would close. `prob_superiority` is the probability
-  that a differing edge has more common neighbours than a random non-edge, with 0.5
-  meaning no effect.
-* `partition_stability` restricts both networks to their shared nodes, runs Leiden on
-  each, and compares the two partitions. The columns are suffixed `_common_subgraph`
-  because the measurement is defined on the common subgraph and not on the full networks.
-
-Only the `G2_minus_G1` direction is computed, that is, the edges present in the reference
-network and absent from the comparison network. The reverse direction is not reported,
-and skipping it halves the runtime of that section.
+On the stored cosine run, 59% to 62% of the edges of each d = 64 replicate are also in the reference
+network, and the weights of their shared edges correlate with the reference at r = 0.85. For the
+baseline without the VAE the values are 20% and r = 0.40. `016_rep1` shares only about half of its
+nodes with the reference, so its partition agreement is computed on a much smaller subgraph; it is
+left out of the AMI figure.
 
 ## Outputs
 
@@ -223,71 +131,55 @@ Written to `OUTPUT_DIR`:
 
 | File | Content |
 | --- | --- |
-| `retained-discarded-edges-scores.svg` | Score distribution per run, split by presence in the reference network |
-| `retained_edge_fraction.csv` | Edge counts per run and the fraction retained by the reference |
-| `retained-discarded-nodes-degree.svg` | Node degree distribution per run, split by presence in the reference network |
-| `retained_node_fraction.csv` | Node counts per run and the fraction retained by the reference |
-| `topology_comparison.csv` | All topology metrics, one row per run |
-| `common_neighbour_enrichment_{run}_vs_128_ref.png` | Common neighbours of the differing edges against random non-edges, one figure per run |
-| `differing_vs_random_triangle_fraction.svg` | Fraction of differing edges at distance 2 and distance 3, against the random baseline |
-| `NMI_common_subgraph_across_runs.svg` | NMI of the Leiden partitions on the common subgraph |
-| `edge_weight_correlation_{run}_vs_128_ref.png` | Scatter of the shared edge weights, one figure per run |
-| `edge_weight_correlation_across_runs.svg` | Pearson r of the shared edge weights across runs |
-| `node_degree_correlation_{run}_vs_128_ref.png` | Scatter of the shared node degrees, one figure per run |
-| `node_degree_correlation_across_runs.svg` | Spearman rho of the shared node degrees across runs |
-| `edge_weight_node_degree_correlation.csv` | Both correlations, their p-values and the shared counts, one row per run |
-
-The two summary figures use fixed y-axis limits, `plt.ylim(0.7, 0.9)` for the Pearson r
-and `plt.ylim(0.0, 0.7)` for the Spearman rho. Widen them if a run falls outside.
+| `retained-discarded-edges-scores.svg`, `retained_edge_fraction.csv` | score distribution and edge counts per run, split by presence in the reference network |
+| `retained-discarded-nodes-degree.svg`, `retained_node_fraction.csv` | the same for nodes and their degree |
+| `topology_comparison.csv` | all topology metrics, one row per run and Leiden resolution |
+| `common_neighbour_enrichment_{run}_vs_064_ref.png` | common neighbours of the differing edges against random non-edges |
+| `differing_vs_random_triangle_fraction.svg` | fraction of differing edges at distance 2 and 3, against the random baseline |
+| `NMI_common_subgraph_across_runs.svg`, `AMI_common_subgraph_across_runs.svg` | partition agreement per run |
+| `partition_stability_resolution_seed.csv`, `partition_stability_resolution_summary.csv`, `partition_stability_resolution_groups.csv` | partition agreement per run, resolution and seed; median and range over seeds; pooled into d64 replicates, other dimensions, d16 and the baseline |
+| `AMI_common_subgraph_by_resolution.svg`, `.png` | AMI against the Leiden resolution |
+| `edge_weight_correlation_{run}_vs_064_ref.png`, `edge_weight_correlation_across_runs.svg` | shared edge weights |
+| `node_degree_correlation_{run}_vs_064_ref.png`, `node_degree_correlation_across_runs.svg` | shared node degrees |
+| `edge_weight_node_degree_correlation.csv` | both correlations, their p-values and the shared counts, one row per run |
 
 ## Configuration
 
-All parameters are in the second code cell:
-
 | Parameter | Default | Meaning |
 | --- | --- | --- |
-| `MIN_SCORE` | `0.6` | Score threshold of the filtered networks, read in both places that filter |
-| `EXCLUDED_DIMS` | `{}` | Latent dimensionalities skipped when scanning `MODEL_ROOT` |
-| `MODEL_ROOT` | `"../2-VAE-code/2026-09-10-HumanOnly"` | Directory holding one subdirectory per model run |
-| `REFERENCE_SUBDIR` | `"128d-REF"` | Directory holding the single reference run |
-| `REPLICATE_SUBDIR` | `"128d"` | Directory holding the replicate runs at the reference dimensionality |
-| `LEIDEN_RESOLUTION` | `2` | Resolution parameter of the RBConfiguration objective, used by `partition_stability` |
-| `LEIDEN_N_ITERATIONS` | `2` | Iterations of the Leiden optimiser |
-| `LEIDEN_SEED` | `42` | Seed of the Leiden runs in the topology section |
-| `N_TOPOLOGY_BASELINE` | `100000` | Random non-edges drawn as the null in the topology section |
-| `TOPOLOGY_SEED` | `0` | Seed for drawing those non-edges |
-| `FIG_DPI` | `300` | Resolution of the exported PNG figures |
-| `OUTPUT_DIR` | `./{today}_sensitivity_output` | Output directory, created by the same cell |
+| `MODEL_ROOT` | `"../2026-11-27-noffpe2"` | grid folder, one subdirectory per model run |
+| `REFERENCE_SUBDIR`, `REPLICATE_SUBDIR` | `"64d-REF"`, `"64d"` | the reference run and the replicates |
+| `TARGET_FILES` | `"-cosine-gaussian-snr1.parquet"` | suffix of the association list in each run directory |
+| `SCORE_COL`, `QVALUE_COL` | `"cosine"`, `"qvalue"` | score and q-value columns |
+| `MIN_SCORE`, `MAX_QVALUE` | `0.0`, `0.05` | edge filter |
+| `BASELINE_EDGES` | the plain-cosine association list of the grid | the network without the VAE (`BL`) |
+| `EXCLUDED_DIMS` | `{}` | latent dimensionalities skipped when scanning `MODEL_ROOT` |
+| `LEIDEN_RESOLUTION`, `LEIDEN_N_ITERATIONS`, `LEIDEN_SEED` | `2`, `2`, `42` | Leiden settings of the manuscript partition |
+| `LEIDEN_SEEDS` | `(42, 43, 44, 45, 46)` | seeds of the partition-stability scan |
+| `N_TOPOLOGY_BASELINE`, `TOPOLOGY_SEED` | `100000`, `0` | random non-edges drawn as the null of the topology section |
+| `FIG_DPI` | `300` | resolution of the PNG figures |
+| `OUTPUT_DIR` | `./{today}_sensitivity_output` | output directory |
 
-No dimensionality is skipped by default. Note that the default `{}` is an empty dict
-rather than an empty set; both are falsy, so both behave the same here, but use a set
-literal or `set()` when excluding dimensionalities.
+`N_PERMUTATIONS` and `PERMUTATION_SEED` are defined but no current section reads them.
 
-`LEIDEN_SEEDS`, `N_PERMUTATIONS` and `PERMUTATION_SEED` are still defined in that cell but
-no current section reads them. They are left in place for the seed sweep and the
-permutation baseline, which are not part of this version of the analysis.
+## `compare-sdcor-cosine-metrics.ipynb`
+
+Reads the tables of the three `2026-11-28_sensitivity_output_*` folders and plots, per run, the
+retained edge and node fractions, the edge weight and node degree correlations, the partition
+agreement and the fractions of differing edges in triangles and squares, one line per score, into
+`compare-metrics/`. Set `FIGURES_DIR` in the first cell before running it; it holds an absolute
+path of the machine the figures were made on. The last cell compares two earlier cosine runs
+(`2026-11-09_sensitivity_output_snr0`, `_snr1`) with the first SDCor run
+(`2026-09-15_sensitivity_output`); those folders are not part of the repository, so that cell
+does not run here, and its figures (`*_snr_comparison.png`) are kept as made.
 
 ## Memory and runtime
 
-Memory is the binding constraint, not CPU time. The notebook holds all 14 unfiltered
-graphs in `replicate_graphs` at the same time, which is about 165 million edges in total,
-and then builds the 14 filtered graphs alongside them. The score distribution cell
-concatenates the unfiltered edge tables of 13 runs into a single eager DataFrame, which is
-of the same order. Run the notebook on a machine with a large amount of RAM, or delete
-`replicate_graphs` and `tmp` once the sections that use them have run.
-
-Reading the edge lists dominates the wall-clock time. Each of the 14 compressed files is
-1.2 GB to 1.3 GB, and `parse_network` is called with `min_score=0`, so the full tables are
-streamed. Run the notebook against fast local storage.
-
-The topology section is comparatively cheap at the default `MIN_SCORE`. On the reference
-network at `MIN_SCORE = 0.6`, which holds 6,491 nodes and 14,591 edges, drawing 100,000
-random non-edges takes about 0.5 s, the endpoint distances about 0.5 s, the common
-neighbours about 0.4 s, and `partition_stability` about 0.3 s, so roughly 2 s per
-comparison and about 30 s for the 13 comparisons. The cost grows quickly as the threshold
-is lowered and the networks become denser: at 512 dimensions the filtered network still
-holds 398,405 edges. Lower `N_TOPOLOGY_BASELINE` for a quick pass; the baseline fractions
-are stable well below 100,000 draws.
+The notebook holds the graphs of all eleven networks at the same time, and the score distribution
+cell concatenates their edge tables into one DataFrame. With the cosine scores at q < 0.05 the
+networks are small: from about 6,000 edges (latent dimension 16) to 22,000 (latent dimension 128)
+for the VAE models, and 53,000 for the baseline. The SDCor and PCC variants read association lists
+of 2.0 GB to 2.4 GB each and need far more memory and time.
 
 ## Self test of `topology_compare.py`
 
@@ -297,33 +189,11 @@ are stable well below 100,000 draws.
 python topology_compare.py
 ```
 
-This runs an end-to-end test on two synthetic planted-partition graphs. Every step asserts
-the property it is meant to hold, covering the edge-set partition returned by
-`compare_sets`, the seeding and the attempt limit of `sample_non_edges`, the cutoff and
-the skip counter of `endpoint_distances`, the distance classes of `summarise_distances`,
-the tie correction in `cn_effect_size`, the direction handling of `indirectness_report`,
-the `KeyError` raised by `threshold_proximity` on an unweighted graph, and an ARI of
-exactly 1.0 when `partition_stability` is given the same graph twice. It prints a summary
-and ends with `self test passed`; any failure raises an `AssertionError`. It takes a few
-seconds and needs no model output.
-
-Run it with a plain `python`. Under `python -O` the assertions are stripped and the test
-checks nothing.
-
-## Reproducibility
-
-`../../env.yml` is the archived environment. A few of its entries are unpinned, `igraph`,
-`leidenalg` and `scikit-learn` among them, so pin them before archiving:
-
-```bash
-conda env export --no-builds > env.yml
-```
+This runs an end-to-end test on two synthetic planted-partition graphs, asserting the property each
+step is meant to hold, and ends with `self test passed`. It takes a few seconds. Run it with a plain
+`python`; under `python -O` the assertions are stripped. `tests/test_topology_compare.py` runs the
+same checks under pytest.
 
 ## License
 
-Licensed under the Apache License, Version 2.0.
-
-Unless required by applicable law or agreed to in writing, software distributed under the
-License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND,
-either express or implied. See the License for the specific language governing permissions
-and limitations under the License.
+Licensed under the Apache License, Version 2.0. See the LICENSE file in the repository root.

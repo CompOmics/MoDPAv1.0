@@ -1,4 +1,4 @@
-"""Tests for the pair-encoding and binning helpers in `4-PTM-pairs-annotation/scripts/s15_background.py`.
+"""Tests for the pair-encoding and binning helpers in `3-PTM-pairs-annotation/scripts/s15_background.py`.
 
 These functions carry the matched permutation background. `pack` encodes an unordered
 pair of PTM events as a single int64 so that membership of an evidence set becomes one
@@ -21,7 +21,7 @@ FUNCTIONS = ["pack", "packp", "isin_sorted", "dec", "tier_of"]
 @pytest.fixture
 def s15():
     """A fresh copy of the extracted functions, so injected globals do not leak."""
-    return load_functions("4-PTM-pairs-annotation/scripts/s15_background.py", FUNCTIONS)
+    return load_functions("3-PTM-pairs-annotation/scripts/s15_background.py", FUNCTIONS)
 
 
 class TestPack:

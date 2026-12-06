@@ -1,0 +1,28 @@
+LeidenCluster,n_events,n_proteins,n_ptm_types,tested,dominant_PTM,percent,top_pathways
+0,331,191,3,True,Phosphorylation,98.5,
+1,282,225,3,True,Phosphorylation,92.6,
+2,253,171,11,True,Citrullination,38.7,Platelet degranulation  (FDR=1.4e-10); Regulation of Insulin-like Growth Factor (IGF) transport and uptake by Insulin-like Growth Factor Binding Proteins (IGFBPs) (FDR=4.3e-05); Post-translational protein phosphorylation (FDR=4.3e-05); Regulation of Complement cascade (FDR=4.3e-05); Scavenging by Class A Receptors (FDR=5.4e-05)
+3,235,153,4,True,Phosphorylation,94.9,
+4,228,107,2,True,Phosphorylation,99.6,
+5,167,125,5,True,Phosphorylation,94.6,
+6,164,112,1,True,Phosphorylation,100.0,
+7,147,88,2,True,Phosphorylation,98.0,
+8,138,80,10,True,Phosphorylation,73.9,
+9,125,91,4,True,Phosphorylation,96.0,
+10,118,49,2,True,Phosphorylation,98.3,mRNA Splicing - Major Pathway (FDR=4.6e-03); rRNA modification in the nucleus and cytosol (FDR=8.7e-03)
+11,115,92,2,True,Phosphorylation,99.1,
+12,111,79,9,True,Citrullination,41.4,Aggrephagy (FDR=3.8e-05); HSP90 chaperone cycle for steroid hormone receptors (SHR) in the presence of ligand (FDR=1.1e-03); Chaperone Mediated Autophagy (FDR=1.1e-03); Dengue Virus-Host Interactions (FDR=3.3e-03); Platelet degranulation  (FDR=4.3e-03)
+13,107,54,4,True,Phosphorylation,95.3,Miscellaneous transport and binding events (FDR=7.0e-04)
+14,99,51,2,True,Phosphorylation,98.0,
+15,86,70,2,True,Phosphorylation,98.8,
+16,82,57,2,True,Phosphorylation,97.6,Endosomal Sorting Complex Required For Transport (ESCRT) (FDR=6.0e-03); Developmental Lineage of Mammary Stem Cells (FDR=6.0e-03)
+17,78,61,1,True,Phosphorylation,100.0,"PI5P, PP2A and IER3 Regulate PI3K/AKT Signaling (FDR=3.2e-06); Constitutive Signaling by Aberrant PI3K in Cancer (FDR=6.1e-05); Signal attenuation (FDR=7.6e-04); RHO GTPases Activate NADPH Oxidases (FDR=7.6e-04); VEGFA-VEGFR2 Pathway (FDR=7.8e-04)"
+18,75,61,4,True,Phosphorylation,92.0,Formation of Senescence-Associated Heterochromatin Foci (SAHF) (FDR=1.8e-03); Apoptosis induced DNA fragmentation (FDR=3.8e-03)
+19,66,60,9,True,Ubiquitination,36.4,AUF1 (hnRNP D0) binds and destabilizes mRNA (FDR=7.4e-04); Dengue Virus-Host Interactions (FDR=4.0e-03); Vif-mediated degradation of APOBEC3G (FDR=9.2e-03)
+20,63,43,2,True,Acetylation,96.8,
+21,62,51,9,True,Acetylation,29.0,Dengue Virus Infection (FDR=1.7e-03); Aerobic respiration and respiratory electron transport (FDR=1.7e-03); SARS-CoV-1 modulates host translation machinery (FDR=6.1e-03); Influenza Infection (FDR=8.1e-03); Metabolism of RNA (FDR=8.1e-03)
+22,55,37,3,True,Phosphorylation,90.9,
+24,31,27,5,True,Dehydration,32.3,
+25,28,24,1,True,Phosphorylation,100.0,
+28,26,23,1,True,Phosphorylation,100.0,
+31,21,20,1,True,Phosphorylation,100.0,
