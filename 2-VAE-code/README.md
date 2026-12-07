@@ -202,7 +202,10 @@ python make_detection_matrix.py 2026-11-27-noffpe2 --skip-sdcorr
 
 ## Model outputs
 
-`20261127-MoDPA-models.tar.gz` (3.9 GB) unpacks to `2026-11-27-noffpe2/` (4.0 GB), the grid of the published network: its input
+`20261127-MoDPA-models.tar.gz` (3.9 GB), a separate file of the Zenodo record, unpacks to
+`2026-11-27-noffpe2/` (4.0 GB) when extracted in this folder
+(`tar -xzf 20261127-MoDPA-models.tar.gz -C 2-VAE-code` from the repository root). It is the grid of
+the published network: its input
 matrix (`original.pkl.gz`), split, grid and model selection tables, and the 10 models (latent
 dimension 16, 32, 96, 128 and 192 in the top folder, four replicates at d = 64 in `64d/`, the
 reference wonderful_greider in `64d-REF/`). Each model folder holds `config.json`,
@@ -212,7 +215,7 @@ and its network (`From-baseline-cosine-*.csv`) are in the top folder. The signed
 correlation lists (`-signed-distances.csv.gz`, 2.0 GB to 2.4 GB each) were left out; rerun
 `calculate_sdcorr.py` to make them.
 
-The archive and the unpacked folder are excluded from git by `.gitignore`; the archive is part of the Zenodo release. See the data
+The archive and the unpacked folder are excluded from git by `.gitignore`. See the data
 availability section of the root README.
 
 ## `Sensitivity-analysis/`
