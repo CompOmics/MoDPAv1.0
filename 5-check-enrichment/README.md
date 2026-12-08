@@ -49,19 +49,10 @@ and `.svg` (the figure), and `enriched-vs-nonenriched-tests.csv`.
 
 ## Earlier analysis (kept unchanged)
 
-`enriched-samples-id-shares.ipynb` did the same for seven clusters of the earlier network built
-with FFPE projects (`2026-11-17-CombinedFractions2`, model agitated_ramanujan). It showed that
-clusters 3, 9, 14 and 25 of that network were driven by the FFPE project PXD009868, which led to
-the removal of the ten FFPE projects listed in `FFPE-projects-to-exclude.csv`. Its outputs are
+`enriched-samples-id-shares.ipynb` did the same for seven clusters of an earlier network
+(`2026-11-17-CombinedFractions2`, model agitated_ramanujan). Its outputs are
 `CombinedFractions2-occupancy.parquet`, `mean-`/`median-enriched-share.csv` and
-`mean-`/`median-PXD-share.csv`. The SDRF files are the community annotations used to check two of
-the FFPE projects. Its path to Supplementary Data 1 now points to
+`mean-`/`median-PXD-share.csv`. The SDRF files are community sample annotations of PXD008713 and
+PXD010372. Its path to Supplementary Data 1 now points to
 `SuppData1-Reprocessed-projects-20261202.csv`, but its stored outputs were made with the version
 before the revision of 2026-12-01.
-
-## FFPE projects
-
-`FFPE-projects-to-exclude.csv` lists the ten projects with formalin-fixed, paraffin-embedded
-samples that were removed from the input of the published network, with the tissue, their runs
-and detections in the earlier input, the share of methylation among their detections and the
-reason for exclusion. `FFPE-projects.txt` holds the same ten accessions, one per line.

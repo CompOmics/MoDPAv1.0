@@ -73,8 +73,7 @@ counted:
 The tested pathways are those with k ≥ 1, and the p-values are Benjamini–Hochberg corrected over
 them. `matrix_proteins(path)` returns the detected proteins of an input matrix: every protein with
 at least one PTM event. For the current input matrix (`2-VAE-code/2026-11-27-noffpe2/original.pkl.gz`)
-that is 2,071 proteins, of which 1,460 are annotated in Reactome v97. (The earlier fractions-combined
-matrix with FFPE projects gave 2,533 and 1,808.)
+that is 2,071 proteins, of which 1,460 are annotated in Reactome v97.
 
 N and n leave out proteins with no Reactome annotation, as the Analysis Service does.
 
@@ -131,16 +130,9 @@ The session holds:
 Style: nodes coloured by `PTM_name`, labelled with the PTM event name, 100 × 35 ellipses; edge width
 scaled to `Score` (cosine) from 1 to 10. Layouts are Prefuse force-directed.
 
-## Drafts
-
-`20261128-pathway-results-draft.md` is the draft of the Methods, Results, Discussion and Abstract
-text on the pathway analysis and the data sources of the clusters, with the replies to Reviewer 2
-on the background and on the datasets driving the clusters. It is not the manuscript.
-
 ## Current analysis: how to rerun
 
-The network is that of model wonderful_greider of the grid trained without the ten projects with
-FFPE samples (`2-VAE-code/2026-11-27-noffpe2`); see `3-PTM-pairs-annotation/work_noffpe/README.md`
+The network is that of model wonderful_greider of the grid `2-VAE-code/2026-11-27-noffpe2`; see `3-PTM-pairs-annotation/work_noffpe/README.md`
 for the steps up to the network. From this folder, in the `MoDPA-env` environment:
 
 ```bash
@@ -178,6 +170,6 @@ of `ora-run.log`) and every PNG; only `ptms-per-cluster.svg` differs, in its emb
 | `2026-11-28-wonderful_greider-noffpe-Reactome-local-v97-detected-background/` | the current network, offline on Reactome v97 against the proteins detected in the input (2,071, of which 1,460 annotated). Notebook outputs (see the table at the top), plus `ora-run.log` (printed output of step 1), `cluster-dataset-shares.csv`, `cluster-top-projects.csv` and `cluster-dataset-shares.log`, and `figure4.svg`, `figure4.png` (Figure 4, from `make_figure4.py`). `enrichment-all-clusters.csv` is Supplementary Data 5 |
 
 The result folders of earlier networks (keen_raman, the cosine networks of November 2026 and
-agitated_ramanujan with FFPE projects) were removed from this folder in November 2026 and are kept
+agitated_ramanujan) were removed from this folder in November 2026 and are kept
 on the server backup only, as is the Cytoscape session of the agitated_ramanujan network
 (superseded by `SuppData4-Clustered-network-min-cosine-0.6-noffpe.cys`).

@@ -1,12 +1,16 @@
-# Literature search on the network without FFPE projects
+# Literature search on the network of the manuscript
 
 This folder holds the UniProt literature search on the network chosen for the manuscript and on
-its two reference networks without the VAE. The input excludes the ten projects that contain
-formalin-fixed, paraffin-embedded (FFPE) samples (list and reasons in
-`5-check-enrichment/FFPE-projects-to-exclude.csv`).
+its two reference networks without the VAE.
 
 `20261128-literature-results-draft.md` is the draft of the Results subsection, with its tables and
 notes for the replies to the reviewers. Every number in it comes from the files of this folder.
+`20261207-phosphositeplus-results-draft.md` is the draft of the PhosphoSitePlus benchmark (step 10);
+its numbers come from the outputs of step 10, which are not in the repository.
+
+Steps 1 to 9 make the UniProt literature search. Steps 10 and 11 are separate validations added in
+the revision: the shared-kinase benchmark from PhosphoSitePlus (Tables 4 and 5 of the manuscript),
+and the comparison of co-detection with cosine similarity (Supplementary Methods, Section 5).
 
 ## The three networks
 
@@ -18,7 +22,7 @@ notes for the replies to the reviewers. Every number in it comes from the files 
 
 The model: cos+KL loss, hidden layers 1,024 and 256, latent dimension 64, reconstruction weight
 10⁴, dropout 0.25, `replicate_idx` 1. The input is `2-VAE-code/2026-11-27-noffpe2/original.pkl.gz`
-(fractions combined, FFPE projects removed, 7,398 PTM events × 1,924 runs).
+(fractions combined, 7,398 PTM events × 1,924 runs).
 
 All three association lists use the same Gaussian null and Benjamini–Hochberg q-values, and all
 three networks keep every positive association with q < 0.05 (`build_modpa_network.py`,
@@ -36,8 +40,8 @@ the first command of step 5), which need the TensorFlow environment (WSL). `run_
 sets the paths to `2-VAE-code` and to Swiss-Prot (`VAE`, `GRID`, `REF`, `DET`, `SPROT` at the top
 of the file) relative to the repository root, and expects `uniprot_2026_03_sprot.dat.gz` there.
 
-**1. Input matrix.** Built by the quantification pipeline (`1-quant-pipeline-latest`) without the
-ten FFPE projects, with fractions of one sample combined, and filtered to PTM events seen in at
+**1. Input matrix.** Built by the quantification pipeline (`1-quant-pipeline-latest`) with
+fractions of one sample combined, and filtered to PTM events seen in at
 least 10 runs (`2026-11-27-PTMs-thresh10r10c-std0.05.pkl.gz`). The grid folder keeps a copy as
 `2-VAE-code/2026-11-27-noffpe2/original.pkl.gz`, which every later step reads.
 
@@ -164,6 +168,79 @@ different-protein pairs (`codetection-tier2.csv`, with the expected number of ti
 is rare (316 tested pairs), so each network has only 2 to 6 tier 2 edges and the test has little
 power.
 
+**10. Shared kinase from PhosphoSitePlus** (about 10 minutes; needs steps 7 and 9). Tier 2 from
+Swiss-Prot has only 316 tested pairs. `psp_shared_kinase.py` uses the PhosphoSitePlus
+`Kinase_Substrate_Dataset` (release 05/2024, file dated 051724) as a larger benchmark for
+phosphorylation. The file is not part of the repository: download it from PhosphoSitePlus and set
+`PSP` at the top of the script to its path.
+
+The script keeps human kinases and human substrates on canonical accessions, groups kinases by gene
+symbol, and maps each site to a phosphorylation event of the input matrix by accession (after the
+Swiss-Prot secondary-to-primary mapping), position and residue. On the stored run, 630 of the
+6,641 phosphorylation events map, with no residue mismatch, and the tested pairs include 16,386
+shared-kinase pairs (two sites with at least one kinase in common). These pairs are tested as in
+part 4 of step 9, for three sets:
+- all shared-kinase pairs;
+- without SRC, whose substrates form one dense tyrosine module in the MoDPA network;
+- without SRC and the 10 other kinases with the most mapped substrates (`TOP_KINASES`).
+
+When kinases are removed, a pair counts only if its two sites share another kinase.
+
+```
+python psp_shared_kinase.py > psp-shared-kinase.log
+```
+
+It writes the files below into this folder. They are not part of the repository (see the note
+below), so run the script to make them:
+- `psp-shared-kinase-pairs.csv`: every shared-kinase pair among the tested events, with its
+  kinases and whether it is an edge of each network;
+- `psp-shared-kinase-test.csv`: the test for each network and set of pairs;
+- `psp-shared-kinase-per-kinase.csv`: for each kinase, the mapped substrates, the tested pairs and,
+  for the MoDPA network, the observed and expected edges with a one-sided Poisson p-value;
+- `psp-shared-kinase-table-networks.csv`: Table 4 of the manuscript (shared-kinase edges per
+  network, and the enrichment of MoDPA relative to each control network, as in Table 1);
+- `psp-shared-kinase-table-codetection.csv`: Table 5 of the manuscript (ratio to pairs of the same
+  co-detection, two-sided p, as in Table 2);
+- `psp-shared-kinase-table-cosine.csv` and `psp-shared-kinase-cosine-details.csv`: the MoDPA edges
+  by cosine bin (0.6–0.7, 0.7–0.8, 0.8–0.9, 0.9–1.0) against pairs of the same co-detection, for
+  all shared-kinase pairs and without SRC. This table is not in the manuscript.
+
+The two manuscript tables are built from `psp-shared-kinase-test.csv` alone, so
+`python -c "import psp_shared_kinase as p; p.write_tables()"` rebuilds them without rerunning the
+test.
+
+This benchmark is kept separate from the UniProt tiers: steps 7 to 9 use Swiss-Prot alone, and no
+tier changes.
+
+**Note on PhosphoSitePlus data.** PhosphoSitePlus data are licensed CC BY-NC-SA 3.0; cite
+Hornbeck et al. (2015). The repository holds neither the `Kinase_Substrate_Dataset` nor the
+`psp-shared-kinase-*.csv` files derived from it. To reproduce Tables 4 and 5 of the manuscript,
+download the dataset from PhosphoSitePlus under its own licence and run `psp_shared_kinase.py`.
+
+**11. Co-detection against cosine similarity** (Supplementary Methods, Section 5; about 6 minutes
+and 15 GB of memory). `jaccard-vs-cosine.ipynb` asks whether the latent space does more than
+record which PTM events are detected in the same runs. It compares the Jaccard index of the
+detection profiles of every PTM pair with three cosine similarities: MoDPA latent space, occupancy
+matrix (baseline) and detection matrix (detection-only). It does this first over all runs, then
+within the projects in which both events are detected. It needs the association lists of step 5
+and `detection.pkl.gz` of the detection-only folder.
+
+```
+jupyter nbconvert --to notebook --execute --inplace jaccard-vs-cosine.ipynb
+```
+
+It writes:
+- `jaccard-vs-cosine-summary.csv` and `jaccard-vs-cosine-bins.csv`: correlations and cosine by
+  Jaccard bin, over all runs;
+- `shared-projects-measures-summary.csv` and `shared-projects-measures-bins.csv`: the same within
+  shared projects, also for the overlap coefficient, the smaller conditional detection rate and
+  the log odds ratio;
+- `shared-projects-identical-by-runs.csv`: pairs always detected together, by number of runs;
+- the figures `jaccard-vs-cosine`, `shared-projects-vs-cosine` and `codetection-vs-cosine-supp`
+  (Supplementary Fig. 10), each as `.svg` and `.png`.
+
+Supplementary Table 10 takes its Spearman correlations from the two summary files.
+
 ## Files
 
 | File | What it is |
@@ -174,9 +251,12 @@ power.
 | `20261127_noffpe_wonderful_greider_cosine/`, `20261128_noffpe_baseline_cosine/`, `20261128_noffpe_detection-only_cosine/` | outputs of step 7: `summary.json`, `tiers.csv`, `strata.csv`, `clusters.csv`, `network_edges.csv`; `pairs.parquet` and `nodes.parquet` are a cache, about 150 MB each, not tracked in git and rebuilt by a rerun |
 | `extras/` (reference), `extras-baseline/`, `extras-detection-only/` | tables of step 8 |
 | `codetection.csv`, `codetection-tier2.csv`, `codetection-tier3.csv`, `codetection-tier4.csv`, `codetection-tier4-by-bin.csv`, `codetection-tier4-projects.csv`, `codetection-tier4-top-projects.csv`, `codetection-tier4-no-protein-level.csv` | tables of step 9 |
-| `run_literature-<network>.log`, `extras-<network>.log`, `codetection.log` | printed output of each step |
+| `psp_shared_kinase.py` | step 10: shared-kinase benchmark from PhosphoSitePlus; its `psp-shared-kinase-*.csv` outputs are not in the repository (see the note in step 10) |
+| `jaccard-vs-cosine.ipynb`, `jaccard-vs-cosine-*.csv`, `shared-projects-*.csv`, `jaccard-vs-cosine.*`, `shared-projects-vs-cosine.*`, `codetection-vs-cosine-supp.*` | step 11: co-detection against cosine similarity, tables and figures |
+| `run_literature-<network>.log`, `extras-<network>.log`, `codetection.log`, `psp-shared-kinase.log` | printed output of each step |
 | `_shared/` | Swiss-Prot 2026_03 human entries parsed to JSON lines |
 | `20261128-literature-results-draft.md` | draft of the Results subsection and notes for the replies |
+| `20261207-phosphositeplus-results-draft.md` | draft of the PhosphoSitePlus benchmark (step 10) |
 
 The reference run was made on 2026-11-28 with an earlier copy of the same code (`run_reference.py
 noffpe` in the former `work_final/`); the settings and the run name are identical to

@@ -34,8 +34,7 @@ dimensionality, and has its own README.
 
 The network of the manuscript is that of model `wonderful_greider` (cos+KL loss, hidden layers
 1,024 and 256, latent dimension 64) of the grid `2026-11-27-noffpe2`. Its input matrix has 7,398
-PTM events and 1,924 MS runs: the fractions of one sample are merged into one run, the ten projects
-with formalin-fixed, paraffin-embedded (FFPE) samples are left out, and every PTM event and run has
+PTM events and 1,924 MS runs: the fractions of one sample are merged into one run, and every PTM event and run has
 at least 10 observations. The network keeps every positive association with q < 0.05: 20,843
 edges between 5,138 PTM events on 1,731 proteins, in 624 Leiden clusters, of which 27 hold at least
 20 distinct proteins and are tested for pathway over-representation.
@@ -93,6 +92,9 @@ edges with a null matched on detection frequency. `work_noffpe/` runs it on the 
 | `work_noffpe/reference_extras.py` | tiers among significant and non-significant pairs, same- and different-protein edges, cluster capture |
 | `work_noffpe/codetection.py` | support by co-detection: each edge against random pairs measured in the same runs, and the share of shared runs from protein-level enrichment projects |
 | `make_table1.py`, `make_table2.py`, `make_table_reviewer.py` | Tables 1 and 2 of the manuscript and the table for reviewer 2 |
+| `work_noffpe/psp_shared_kinase.py` | shared-kinase benchmark from PhosphoSitePlus, separate from the UniProt tiers (Tables 4 and 5 of the manuscript). The PhosphoSitePlus dataset and the results derived from it are not in the repository; see step 10 of `work_noffpe/README.md` |
+| `work_noffpe/jaccard-vs-cosine.ipynb` | co-detection against cosine similarity (Supplementary Methods, Section 5) |
+| `intra-protein-intra-cluster.ipynb` | same-protein edges against same-cluster edges, and the cosine of edges within and across clusters (Figure 2) |
 
 `work_noffpe/README.md` documents every step from the input matrix to the tables, with the exact
 commands. The numbered scripts in `scripts/` and `MoDPA-UniProt-literature-search-BACKUP.ipynb` are
@@ -125,9 +127,8 @@ enrichment class (non-enriched, peptide-level enrichment or protein-level enrich
 | `cluster-dataset-shares.ipynb` | per cluster: share of detections from each enrichment class, largest and second project, number of projects covering half of the detections, and how concentrated random sets of network PTM events of the same size are |
 | `enriched-vs-nonenriched.ipynb` | PTM events and edges detected only in enriched runs, only in non-enriched runs, or in both, with the figure of the reply to reviewer 1 and tests on detections per run and on occupancy |
 | `results-noffpe/` | the tables and the figure written by the two notebooks for the published network |
-| `enriched-samples-id-shares.ipynb` | the same question on the earlier network built with the FFPE projects; it showed that four of its clusters were driven by the FFPE project PXD009868 |
-| `FFPE-projects-to-exclude.csv`, `FFPE-projects.txt` | the ten projects with FFPE samples removed from the input, with the reason for each |
-| `PXD008713_community_annotated.sdrf.tsv`, `PXD010372_community_annotated.sdrf.tsv` | community sample annotations used to check two of the FFPE projects |
+| `enriched-samples-id-shares.ipynb` | the same question on an earlier network |
+| `PXD008713_community_annotated.sdrf.tsv`, `PXD010372_community_annotated.sdrf.tsv` | community sample annotations of two projects |
 | `CombinedFractions2-occupancy.parquet`, `mean-*-share.csv`, `median-*-share.csv` | inputs and outputs of `enriched-samples-id-shares.ipynb` |
 
 Run the notebooks in the `MoDPA-env` environment with the folder as working directory. They need
@@ -267,10 +268,10 @@ GitHub, so the pipeline can be rerun without regenerating its inputs.
 | --- | --- | --- |
 | `1-quant-pipeline-latest.tar.gz` | 8 MB | stage 1 |
 | `2-VAE-code.tar.gz` | 66 MB | stage 2, with the sensitivity analysis |
-| `3-PTM-pairs-annotation.tar.gz` | 18 MB | stage 3, with every output of `work_noffpe/` except the `pairs.parquet` caches (about 155 MB each), which `run_literature.py` rebuilds |
+| `3-PTM-pairs-annotation.tar.gz` | 20 MB | stage 3, with every output of `work_noffpe/` except the `pairs.parquet` caches (about 155 MB each), which `run_literature.py` rebuilds, and the outputs of `psp_shared_kinase.py`, which are derived from PhosphoSitePlus |
 | `4-pathway-ORA.tar.gz` | 5.9 MB | stage 4, with the Reactome v97 flat files in `reactome-files/v97/` |
 | `5-check-enrichment.tar.gz` | 1.2 MB | stage 5 |
-| `MoDPA-unprocessed.tar.gz` | 2.0 GB | input of stage 1, unpacked into `1-quant-pipeline-latest/`: `unprocessed/20260220_Peptidoforms_IDs_v0113.csv` and `unprocessed/20260220_Peptidoforms_counts_v0113_noFFPE.csv` (the v0113 counts without the FFPE projects), and `N-runs-per-ptm.csv`, the detection frequency per PTM event from `n_runs_per_ptm.py` |
+| `MoDPA-unprocessed.tar.gz` | 2.0 GB | input of stage 1, unpacked into `1-quant-pipeline-latest/`: `unprocessed/20260220_Peptidoforms_IDs_v0113.csv` and `unprocessed/20260220_Peptidoforms_counts_v0113_noFFPE.csv` (the v0113 counts used for the published network), and `N-runs-per-ptm.csv`, the detection frequency per PTM event from `n_runs_per_ptm.py` |
 | `20261127-MoDPA-models.tar.gz` | 3.9 GB (4.0 GB unpacked) | models of stage 2, unpacked into `2-VAE-code/`, where it makes `2026-11-27-noffpe2/`: the grid of the published network: its input matrix (`original.pkl.gz`), split (`split.csv`, `split-params.json`), grid (`grid-search-params.json`) and model selection tables (`models_*_v3.csv`); for each of its 10 models (latent dimension 16, 32, 96, 128 and 192 in the top folder, the four d = 64 replicates in `64d/`, the reference wonderful_greider in `64d-REF/`) `config.json`, `vae.weights.h5`, `provenance.json`, `history.csv`, `split.csv`, `Latent-space.pkl.gz`, the cosine association list (`-cosine-gaussian-snr1.parquet`, with its `-params.json` and `-thresholds.csv`) and the network (`20261127-cosine-filtered-distances.csv`, `20261127-cosine-Leiden-clusters.csv`); and the plain-cosine baseline association list and network. The signed distance correlation lists were left out (2.0 GB to 2.4 GB each) |
 
 Download every file of the record into one folder and unpack the stage archives there, then the

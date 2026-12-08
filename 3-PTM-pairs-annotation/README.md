@@ -33,11 +33,17 @@ about 0.6. Numbers from this notebook are therefore not expected to match the re
 ## `work_noffpe/`: literature search on the networks of the manuscript
 
 The literature search on the network chosen for the manuscript and on its two reference networks
-without the VAE. The input excludes the ten projects with formalin-fixed, paraffin-embedded (FFPE)
-samples (`5-check-enrichment/FFPE-projects-to-exclude.csv`). `work_noffpe/README.md` documents
+without the VAE. `work_noffpe/README.md` documents
 every step from the input matrix to the tables, with the exact commands, and
 `work_noffpe/20261128-literature-results-draft.md` is a draft of the Results subsection and of the
 replies to the reviewers.
+
+The folder also holds two validations added in the revision, each separate from the UniProt
+tiers (steps 10 and 11 of `work_noffpe/README.md`):
+- a shared-kinase benchmark from PhosphoSitePlus (`psp_shared_kinase.py`; Tables 4 and 5 of the
+  manuscript; draft in `work_noffpe/20261207-phosphositeplus-results-draft.md`);
+- the comparison of co-detection with cosine similarity (`jaccard-vs-cosine.ipynb`; Supplementary
+  Methods, Section 5).
 
 | Network | What it is |
 | --- | --- |
@@ -61,7 +67,10 @@ What you need:
   repository root;
 - `SuppData1-Reprocessed-projects-20261202.csv` in the repository root (project enrichment classes);
 - the association lists and networks of `2-VAE-code`. They are not tracked in git; build them with
-  steps 1 to 6 of `work_noffpe/README.md`.
+  steps 1 to 6 of `work_noffpe/README.md`;
+- for the PhosphoSitePlus benchmark only, the PhosphoSitePlus `Kinase_Substrate_Dataset` (release
+  05/2024). Neither this dataset nor the results derived from it are part of the repository:
+  download it from PhosphoSitePlus under its own licence (CC BY-NC-SA 3.0).
 
 Paths are set at the top of `work_noffpe/run_literature.py` (`VAE`, `GRID`, `REF`, `DET`,
 `SPROT`), relative to the repository root. Edit them there if Swiss-Prot or the model folders are
@@ -86,6 +95,9 @@ python codetection.py > codetection.log                                       # 
 python ../make_table1.py                                                      # seconds
 python ../make_table2.py > table2.log                                         # ~5-10 min
 python ../make_table_reviewer.py                                              # seconds, after codetection.py
+
+python psp_shared_kinase.py > psp-shared-kinase.log                           # ~10 min; set PSP in the script first
+jupyter nbconvert --to notebook --execute --inplace jaccard-vs-cosine.ipynb   # ~6 min, ~15 GB of memory
 ```
 
 `make_table1.py` (in this folder, not in `work_noffpe/`) builds Table 1 of the manuscript from the
@@ -138,13 +150,14 @@ same inputs gives the same numbers.
 | Tier 4 against co-detection and protein-level enrichment projects (Table 5) | `codetection-tier4.csv`, `codetection-tier4-by-bin.csv`, `codetection-tier4-projects.csv`, `codetection-tier4-top-projects.csv`, `codetection-tier4-no-protein-level.csv` |
 | Cluster capture and enriched clusters | `extras/cluster-capture-by-tier.csv`, `20261127_noffpe_wonderful_greider_cosine/clusters.csv` |
 | Modification types | `extras-reference.log` |
+| Tables 4 and 5 of the manuscript (shared-kinase edges from PhosphoSitePlus) | `psp-shared-kinase-table-networks.csv`, `psp-shared-kinase-table-codetection.csv` from `psp_shared_kinase.py`; not in the repository, because they are derived from PhosphoSitePlus (see step 10 of `work_noffpe/README.md`) |
+| Supplementary Methods, Section 5 (Supplementary Table 10, Supplementary Fig. 10) | `jaccard-vs-cosine-summary.csv`, `shared-projects-measures-summary.csv`, `codetection-vs-cosine-supp.svg` |
 
 The methods of each test (null models, strata, thresholds) are described in the docstrings of
 `run_literature.py`, `reference_extras.py`, `codetection.py` and `uniprot_literature_search.py`,
 and step by step in `work_noffpe/README.md`.
 
-Earlier literature searches (the four input versions of November 2026, the fractions-combined
-network with FFPE projects, and the FFPE sensitivity run) were removed from this folder on
+Earlier literature searches (the input versions of November 2026) were removed from this folder on
 2026-11-28 and are kept on the server backup only.
 
 ## `MoDPA-UniProt-literature-search-BACKUP.ipynb`
@@ -196,28 +209,29 @@ more likely to end up in the same cluster than two events on different proteins?
 It joins the cluster membership onto the filtered edge list, flags each edge as `same_cluster`, and
 crosses that against the `same_protein` flag that `parse_network` already carries. The 2x2 table is
 tested with a two-sided Fisher exact test. On the stored run the association is strong: an odds
-ratio of 7.5 at p = 1.6e-90, with 61 of 3,106 same-protein edges crossing a cluster boundary against
-1,170 of 8,939 edges between proteins.
+ratio of 10.7 at p = 7.7e-76, with 27 of 1,935 same-protein edges crossing a cluster boundary
+against 2,493 of 18,908 edges between proteins.
 
-The stored run reads a cosine network of an earlier grid, not the network of the manuscript:
+The notebook reads the network of the manuscript, model wonderful_greider, from
+`../2-VAE-code/2026-11-27-noffpe2/64d-REF/20261127-1955-s546501087-wonderful_greider/`:
 
 | File | Role |
 | --- | --- |
-| `../2-VAE-code/2026-09-10-HumanOnly/128d-REF/20260910-2327-s1168567929-keen_raman/20261109-cosine-filtered-distances.csv` | the filtered, annotated edge list |
-| `.../20261109-cosine-Leiden-unweighted-clusters.csv` | cluster membership, one row per PTM event |
+| `20261127-cosine-filtered-distances.csv` | the filtered, annotated edge list (20,843 edges) |
+| `20261127-cosine-Leiden-unweighted-clusters.csv` | cluster membership, one row per PTM event |
 
-Both are written by `../2-VAE-code/build_modpa_network.py` and are not tracked in git. To run the
-notebook on the published network, point these two paths at the `-filtered-distances.csv` and the
-`-Leiden-unweighted-clusters.csv` of model wonderful_greider.
+Both are written by `../2-VAE-code/build_modpa_network.py` and are not tracked in git (see
+[Data](#data)). The partition is the unweighted one (`--unweighted` option of
+`build_modpa_network.py`), not the weighted partition of the published clusters, because the score
+comparison by `same_cluster` is only meaningful when the score did not build the partition. The
+enrichment test itself reads no score and holds either way.
 
-The partition is the unweighted one (`--unweighted` option of `build_modpa_network.py`), because
-the score comparison by `same_cluster` is only meaningful when the score did not build the
-partition. The enrichment test itself reads no score and holds either way.
-
-The notebook then draws the score distribution of the edges within a cluster against those
-crossing clusters, and of the edges within a protein against those between proteins. The two
-figures are kept in this folder as `intra-cluster-edges.svg` and `intra-protein-edges.svg`; the
-notebook only displays them, so they were saved by hand.
+The notebook then compares the cosine similarity of the edges within a cluster with that of the
+edges crossing clusters, with a one-sided Wilcoxon rank-sum test (`mannwhitneyu`, alternative
+"greater"). On the stored run, the 18,323 edges within a cluster have a median cosine of 0.724
+and the 2,520 edges crossing clusters 0.693 (p = 6.7e-214). It writes the box plot as
+`intra-cluster-edges.svg` in this folder (Figure 2 of the manuscript). A second box plot, of the
+edges within a protein against those between proteins, is only displayed.
 
 The last cells, which write the boundary nodes (the endpoints of every inter-cluster edge) and the
 cluster core (the edges with neither endpoint on the boundary), are raw cells that do not run.

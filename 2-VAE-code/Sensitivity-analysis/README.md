@@ -20,7 +20,11 @@ network built without the VAE (`BL`) is compared in the same way.
 
 The three output folders were made by an earlier version of the notebook, before the scan over
 Leiden resolutions and seeds was added, so they hold neither the `partition_stability_*` tables nor
-the `AMI_*` figures, and `topology_comparison.csv` has one row per run.
+the `AMI_*` figures, and `topology_comparison.csv` has one row per run. The cosine folder also holds
+`topology_comparison_different_resolutions.csv` (2026-12-02), made with the Leiden resolution scan:
+the same columns plus `leiden_resolution`, one row per run and resolution (0.5, 1, 2, 3 and 4), 50
+rows. Only the partition agreement columns (`ARI_common_subgraph`, `NMI_common_subgraph`,
+`AMI_common_subgraph`) change with the resolution.
 
 ## Dependencies outside this directory
 

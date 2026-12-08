@@ -16,15 +16,11 @@ HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 import uniprot_literature_search as uls  # noqa: E402
 
-# Paths are relative to the repository root, two levels above this folder. Swiss-Prot 2026_03 is
-# expected in the repository root; it is parsed once into _shared/ and only read again if that
-# cache is deleted.
-ROOT = HERE.parents[1]
-VAE = ROOT / "2-VAE-code"
+VAE = pathlib.Path("D:/MoDPAv1.0-main/2-VAE-code")
 GRID = VAE / "2026-11-27-noffpe2"
 REF = GRID / "64d-REF/20261127-1955-s546501087-wonderful_greider"
 DET = VAE / "2026-11-27-noffpe-detection-only"
-SPROT = ROOT / "uniprot_2026_03_sprot.dat.gz"
+SPROT = "D:/UniProtKB_2026/uniprot_2026_03_sprot.dat.gz"
 
 TARGETS = {
     "reference": dict(name="20261127 noffpe wonderful_greider cosine",
